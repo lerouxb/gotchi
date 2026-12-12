@@ -234,9 +234,19 @@ Use these references when brainstorming new game concepts, designing reference c
 
 ## 7. Implementation order
 
-Keep each phase runnable. Use the smallest implementation that answers the next question.
+### Phase 0A — Design study
 
-### Phase 0 — Scaffold
+Before building any emulator visuals, explore what would make someone want to carry this toy and open it every day. Use sketches and static mock-ups. Keep the study small enough to choose a direction in one review.
+
+- [ ] Collect a short reference board from pocket toys, folding gadgets and handhelds. Annotate what makes each feel inviting, pocketable or easy to use.
+- [ ] Sketch three distinct clamshell concepts side by side, open and closed at the same scale. Vary silhouette, proportions, materials, colours and button shapes. Show the hinge, keyring attachment and both shoulder controls. Use the same 23 mm screen and sample game in all three.
+- [ ] Check the strongest layouts with a printable 1:1 outline. Compare thumb reach, accidental presses, lid access and readability of a game and system menu. Flag assumptions that need a physical prototype.
+- [ ] Mock up the emulator on desktop and phone. Show how to open the closed toy, how the controls fit around the screen at play size, and where zoom, calibration and the experiment drawer sit without obscuring play.
+- [ ] Review the concepts together and select or combine a direction. Record the mock-ups, decision, trade-offs and remaining questions in `DESIGN.md`. Use the selected design for the first playable build.
+
+### Phase 0B — Scaffold
+
+Keep each implementation phase runnable. Use the smallest implementation that answers the next question.
 
 - [ ] Set up Vite, strict TypeScript, `dev`, `build` (type-check then bundle) and `preview`. Enable `noUncheckedIndexedAccess`, `noImplicitOverride` and `noUnusedLocals`.
 - [ ] Put section 3 in `src/types.ts`. Boot a 128 × 128 test pattern from `src/main.ts` and verify physical calibration.
@@ -244,7 +254,7 @@ Keep each phase runnable. Use the smallest implementation that answers the next 
 ### Phase 1 — A toy you can play
 
 - [ ] Build the framebuffer, bitmap font and primitives in `display.ts`. Check lines, circles, clipping, sprites and glyphs on a fixed test screen.
-- [ ] Add the fixed loop, seeded RNG, keyboard and multitouch input, feedback channels and a basic clamshell in `index.html` and `style.css`.
+- [ ] Add the fixed loop, seeded RNG, keyboard and multitouch input, feedback channels and the clamshell from `DESIGN.md` in `index.html` and `style.css`.
 - [ ] Start with a beep and a short sequence. Test all three pulse widths, noise, a slide, vibrato and a fading note. Check interruption mid-jingle, mute, persisted master levels and independent vibration. Verify the same replay produces the same game state with sound on or off.
 - [ ] Implement the lid and system menu in `os.ts`. Test closing during movement, during a queued sound and vibration, and while paused. Verify silence, no catch-up and no stuck inputs on reopening.
 - [ ] Make one polished reference cart, e.g. `src/carts/dodger.ts`. Test the first five seconds, silent play, readability, restart and feel at actual size. Revise the API before generating games.
