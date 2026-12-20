@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>gotchi · Pip</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="32" height="26" viewBox="0 0 16 13" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M1 0h3v2h8V0h3v3h1v7h-2v2h-3v-2H5v2H2v-2H0V3h1z"
+          />
+          <path fill="#fff" d="M4 4h2v3H4zm6 0h2v3h-2z" /></svg
+        >gotchi</strong
+      >
+      <nav>
+        <select aria-label="Preview scale">
+          <option value="fit">Fit</option>
+          <option value="512px">4×</option>
+          <option value="physical">23 mm</option>
+        </select>
+        <button id="lid">Close lid</button>
+        <button id="lab" aria-expanded="false" aria-controls="drawer">
+          Lab +
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="device" aria-label="Pip handheld">
+        <div class="ring"></div>
+        <div class="base">
+          <div class="pad">
+            <button data-key="up" aria-label="Up"></button
+            ><button data-key="left" aria-label="Left"></button>
+            <button data-key="right" aria-label="Right"></button
+            ><button data-key="down" aria-label="Down"></button>
+          </div>
+          <button
+            class="aux"
+            data-key="gameMenu"
+            aria-label="Game menu"
+            title="Game menu (Q)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                d="M4.5 5.5h15M4.5 12h15M4.5 18.5h15"
+              />
+            </svg>
+          </button>
+          <button
+            class="aux"
+            data-key="system"
+            aria-label="Home"
+            title="Home (Enter / Escape)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+                d="M2 11L12 2.5 22 11H20V20Q20 21 19 21H14.5V14H9.5V21H5Q4 21 4 20V11Z"
+              />
+            </svg>
+          </button>
+          <button data-key="b">B</button><button data-key="a">A</button>
+          <div class="speaker"></div>
+          <div class="lip"></div>
+        </div>
+        <div class="hinge"></div>
+        <button id="cover" aria-label="Close lid">
+          <span class="inside"
+            ><canvas width="128" height="128" aria-label="Gotchi LCD"></canvas
+            ><b>gotchi</b></span
+          >
+          <span class="outside"><i></i><b>gotchi</b></span>
+        </button>
+      </section>
+    </main>
+    <footer>
+      <span><kbd>←</kbd> <kbd>→</kbd> Move</span><span><kbd>Z</kbd> A</span
+      ><span><kbd>X</kbd> B</span><span><kbd>Q</kbd> Game menu</span
+      ><span><kbd>Enter</kbd> Home</span>
+    </footer>
+    <aside id="drawer" hidden>
+      <h2>Experiment</h2>
+      <fieldset id="layouts">
+        <legend>Centre buttons</legend>
+        <label
+          ><input type="radio" name="layout" value="aligned" />Aligned</label
+        >
+        <label
+          ><input
+            type="radio"
+            name="layout"
+            value="compact"
+            checked
+          />Compact</label
+        >
+        <label
+          ><input type="radio" name="layout" value="upper" />Upper row</label
+        >
+        <label
+          ><input type="radio" name="layout" value="lower" />Lower row</label
+        >
+      </fieldset>
+      <label><input id="invert" type="checkbox" /> Invert LCD</label>
+      <label><input id="pattern" type="checkbox" /> Test pattern</label>
+      <h3>Physical size</h3>
+      <p>
+        Match the line to 20 mm on a ruler. Recheck after zooming or switching
+        displays.
+      </p>
+      <div id="ruler"></div>
+      <input
+        aria-label="Ruler length"
+        type="range"
+        min="32"
+        max="240"
+        step="0.1"
+        value="75.6"
+      />
+      <button id="save">Save and view 23 mm</button>
+      <h3>Feedback</h3>
+      <button id="sound">Test audio</button> <button id="motor">Vibrate</button>
+      <p id="indicator">Vibration indicator</p>
+      <p>Change volume and vibration in Home.</p>
+      <h3>Keys</h3>
+      <p>
+        Arrows or WASD move. Z/K selects, X/J goes back. Q opens the game menu.
+        Enter or Escape opens Home. Both menus pause play.
+      </p>
+    </aside>
+    <output></output>
+  </body>
+</html>

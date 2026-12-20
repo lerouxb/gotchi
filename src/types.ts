@@ -1,0 +1,97 @@
+export type Bit = 0 | 1;
+
+export interface ButtonState {
+  readonly held: boolean;
+  readonly pressed: boolean; // true on the first update after a press
+}
+
+export interface InputState {
+  readonly up: ButtonState;
+  readonly down: ButtonState;
+  readonly left: ButtonState;
+  readonly right: ButtonState;
+  readonly a: ButtonState;
+  readonly b: ButtonState;
+}
+
+export type Sound = {
+  duration: number; // milliseconds, positive
+  volume?: 0 | 1 | 2 | 3 | 4; // 0 silent, default 4
+  attack?: number; // ms from silence to peak, default 0
+  decay?: number; // final ms fading to silence, default 0
+} & (
+  | {
+      waveform?: "pulse"; // default
+      frequency: number; // starting Hz
+      endFrequency?: number; // linear slide, default same as frequency
+      duty?: 0.125 | 0.25 | 0.5; // default 0.5 (square)
+      vibrato?: number; // pitch depth in Hz at 6 Hz, default 0
+    }
+  | {
+      waveform: "noise";
+    }
+);
+
+export type Note = Sound | readonly [freqHz: number, durationMs: number];
+
+export interface CartAPI {
+  load?(): string | null;
+  save?(data: string): boolean;
+  readonly bestScore?: number; // Highest completed score for this cart.
+  readonly input: InputState;
+  beep(freqHz: number, durationMs: number): void;
+  sound(effect: Sound): void;
+  play(notes: readonly Note[]): void;
+  vibrate(pattern: number | readonly number[]): void;
+  rand(): number; // Seeded PRNG [0, 1); use instead of Math.random()
+  setScore(score: number): void;
+  gameOver(finalScore: number): void;
+}
+
+export interface GfxAPI {
+  /** Draw the player's 13 × 9 companion at the given top-left corner. */
+  pet(x: number, y: number, scale?: number, color?: Bit): void;
+  /** Draw the player's 13 × 13 portrait. */
+  owner(x: number, y: number, scale?: number, color?: Bit): void;
+  clear(color?: Bit): void;
+  pset(x: number, y: number, color?: Bit): void;
+  line(x0: number, y0: number, x1: number, y1: number, color?: Bit): void;
+  rect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    color?: Bit,
+    fill?: boolean,
+  ): void;
+  circle(x: number, y: number, r: number, color?: Bit, fill?: boolean): void;
+  sprite(
+    bitmap: readonly Bit[],
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    color?: Bit,
+  ): void;
+  text(str: string, x: number, y: number, color?: Bit, scale?: number): void; // Built-in 5x7 or 8x8 bitmap font
+}
+
+export interface CartMeta {
+  id: string;
+  title: string; // Max 10 chars
+  author: "human" | "ai-raw" | "ai-steered";
+  version: number;
+}
+
+export interface Cart {
+  meta: CartMeta;
+  create(): CartInstance;
+}
+
+export interface CartInstance {
+  /** Up to three read-only pages. Labels fit ten characters. */
+  readonly menuPages?: readonly { label: string; draw(gfx: GfxAPI): void }[];
+  init(api: CartAPI): void;
+  update(api: CartAPI, dt: number): void;
+  draw(gfx: GfxAPI): void;
+}

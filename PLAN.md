@@ -2,7 +2,7 @@
 
 ## 1. Product and prototype
 
-Open the toy, discover today's challenge, play for 30 seconds, fold it shut and put it back on your keychain. The screen and buttons are protected when closed. The long-term hardware goal is a low-power, battery-operated toy with a reflective display that can show a static image between turns.
+Open the toy, discover today's game or a moment in your companion's story, play a quick round or settle into a puzzle, fold it shut and put it back on your keychain. The screen and buttons are protected when closed. The long-term hardware goal is a low-power, battery-operated toy with a reflective display that can show a static image between turns.
 
 Build a **browser prototype** to answer three questions before committing to hardware.
 
@@ -22,7 +22,7 @@ Use strict TypeScript compiled to JavaScript with Vite, Canvas and browser APIs.
 
 - Model a 1.28-inch Sharp Memory LCD, 128 × 128 pixels. Use a 16,384-byte `Uint8Array` with values 0 (light) and 1 (dark). A packed hardware framebuffer would occupy 2,048 bytes.
 - Only the host converts bits to `ImageData` and calls `putImageData`. Use a reflective palette (#D8DFD0 and #1A1C19), pixelated scaling and an optional inverted preview. Carts draw through `GfxAPI` only.
-- Put the screen in the upper lid, D-pad and A/B on the lower face, and two shoulder buttons near the hinge. Make it feel like a small toy from the first playable build. Keep experiment controls in a collapsible drawer outside it.
+- Put the screen in the upper lid, with the circular D-pad, B above A and smaller recessed Game menu (three lines) and Home (house) buttons between them on the lower face. Make it feel like a small toy from the first playable build. Keep experiment controls in a collapsible drawer outside it.
 - Offer 4× development zoom (512 × 512) and a calibrated physical preview (~23 × 23 mm). Provide a ruler and scale slider, persist calibration and check it after browser zoom changes. Record the preview used for each test. Check thumb reach separately with a life-size mock-up.
 
 ### Controls
@@ -32,10 +32,10 @@ Use strict TypeScript compiled to JavaScript with Vite, Canvas and browser APIs.
 | D-pad | Arrows / WASD | Cart movement or navigation |
 | A | Z / K | Cart primary action |
 | B | X / J | Cart secondary action |
-| Left shoulder, Extra ★ | Q | Cart-defined, e.g. menu, undo, tool or unused |
-| Right shoulder, System ☰ | Enter / Escape | OS only, always opens the system menu during play |
+| Upper recessed key, Game menu | Q | Pause, restart or read cart-specific pages |
+| Lower recessed key, Home | Enter / Escape | Pause and open the device menu |
 
-Shoulder placement, symbols and key bindings are prototype defaults. Support simultaneous pointer and keyboard input. Track sources independently, release on pointer cancellation or lost capture, and clear input on blur. Ignore shortcuts while typing in the drawer.
+Button placement, symbols and key bindings are prototype defaults. Support simultaneous pointer and keyboard input. Track sources independently, release on pointer cancellation or lost capture, and clear input on blur. Ignore shortcuts while typing in the drawer.
 
 ### Sound and touch
 
@@ -73,7 +73,6 @@ export interface InputState {
   readonly right: ButtonState;
   readonly a: ButtonState;
   readonly b: ButtonState;
-  readonly extra: ButtonState;
 }
 
 export type Sound = {
@@ -94,6 +93,9 @@ export type Sound = {
 export type Note = Sound | readonly [freqHz: number, durationMs: number];
 
 export interface CartAPI {
+  load?(): string | null; // Per-cart save, or null if absent or unavailable.
+  save?(data: string): boolean; // False if local persistence fails.
+  readonly bestScore?: number; // Highest completed score for this cart.
   readonly input: InputState;
   beep(freqHz: number, durationMs: number): void;
   sound(effect: Sound): void;
@@ -105,6 +107,8 @@ export interface CartAPI {
 }
 
 export interface GfxAPI {
+  owner(x: number, y: number, scale?: number, color?: Bit): void; // 13 × 13 portrait
+  pet(x: number, y: number, scale?: number, color?: Bit): void; // 13 × 9 companion
   clear(color?: Bit): void;
   pset(x: number, y: number, color?: Bit): void;
   line(x0: number, y0: number, x1: number, y1: number, color?: Bit): void;
@@ -127,6 +131,7 @@ export interface Cart {
 }
 
 export interface CartInstance {
+  readonly menuPages?: readonly { label: string; draw(gfx: GfxAPI): void }[];
   init(api: CartAPI): void;
   update(api: CartAPI, dt: number): void;
   draw(gfx: GfxAPI): void;
@@ -152,22 +157,36 @@ api.play([[523, 80], [659, 80], [0, 30], { frequency: 784, duration: 180, decay:
 ```
 
 These are separate examples. Use a single `play` call for a jingle so later notes do not interrupt earlier ones.
-- The OS owns the system button, lid, settings and score storage. On `gameOver`, freeze the final score once and offer retry or exit. No DOM, Canvas, network, wall clock, storage or external dependencies in carts.
+- The OS owns both menus, lid, settings and score storage. Carts can supply up to three read-only menu pages with labels of ten characters or fewer. Draw above y=114 so the OS can show B Back. On `gameOver`, freeze the final score once and offer retry or exit. No DOM, Canvas, network, wall clock, storage or external dependencies in carts.
 
 ## 4. Player experience
 
 Draw the OS with the same graphics API and screen as the games. Start with one playable game and the system menu.
 
-- **System** pauses immediately. Offer Resume, Restart, Volume, Vibration and Exit to library. Use D-pad to navigate, A to select and B to return. Consume menu input so it cannot trigger game actions. Lid closure takes precedence over every menu.
+- **Game menu** offers Resume, Restart and cart pages such as How To. **Home** offers Resume, Volume, Vibration, Characters and Library. Both pause immediately. Use D-pad to navigate, A to select and B to return. Consume menu input so it cannot trigger game actions. Lid closure takes precedence over every menu.
+- **Characters** in Home lets the player change either appearance at any time. Up/down selects the owner or pet. Left/right cycles looks and saves immediately. Keep story identity independent of appearance. Draw the owner with `gfx.owner` in dialogue.
+- **Companion** follows the player across games. Use `gfx.pet` for the controllable character when it fits. Puzzle games can show a portrait in a hint, dialogue or reaction after the round. Leave the board clear when space is tight. Changing pets must preserve hitboxes, scores and seeded outcomes.
 - **Daily** picks one game from the released pool with a deterministic challenge seed. Pin the date (UTC), cart ID, version and seed so adding games or changing registry order cannot alter an existing challenge. Use the same schedule for all testers. Identical input on the same challenge should reproduce the run.
 - **Library** keeps every released cart playable with its high score. Include New for the latest release, Shuffle for a surprise and Favourites for repeat play. Save settings, favourites and scores locally with a versioned schema and corrupt-data fallback. Keep drafts and test scores separate.
 - A five-game shuffle with shared lives is a later experiment. First see whether people return for individual games.
+
+### Daily story experiment
+
+Some days can consist entirely of a conversation. Try a short adventure with two roles. You choose the owner's words or actions. Your pet notices clues, makes suggestions and occasionally acts on its own. In a game you can take control of the pet. Compare this with telling the same story entirely from the pet's point of view before committing to either approach.
+
+**Example — The bell under the pier**
+
+1. A wet brass bell rolls out of your pet's blanket. “It rang when I dug it up. But look. No clapper.” Choose **Ring it** or **Keep quiet**.
+2. If you rang it, your pet wakes you before dawn. “Something rang back.” Follow a trail of wet footprints to the pier. If you kept quiet, the pet has spent the night listening. “It hums when the tide goes out.” Search under the boards. Both paths reveal a locked ferry gate.
+3. At the gate the ferryman asks, “Which of you called me?” Let the owner answer or let the pet speak. Remember who spoke when the pair next needs a favour. A later puzzle could use the bell's rhythm, with a visual clue for silent play.
+
+Prototype one exchange per visit, a large portrait and two short choices. Use up/down and A, show who is speaking and save a confirmed choice locally before revealing the next beat. Let missed days wait for the player. A branch can rejoin the main path while keeping a detail that changes later dialogue. Keep personal progress separate from the shared challenge seed and scores. Test whether people come back to see what the pet does next before adding inventories, levels or combat.
 
 ## 5. Validation experiment
 
 ### Design and generation
 
-Use the references in section 6 to invent original games. Aim for a first meaningful action within five seconds, a 30–60 second round, clear feedback and a one-button retry. Prefer bold silhouettes, 12–16 pixel sprites, minimal text and no fine dithering. Try puzzles and turn-based games as well as action.
+Use the references in section 6 to invent original games. Aim for a first meaningful action within five seconds, clear feedback and a one-button retry. Use 30–60 seconds as a guide for quick arcade rounds. Let puzzles and turn-based games take several minutes, with untimed decisions and undo where useful. Prefer bold silhouettes and minimal text. Test patterned shading and motion at physical size for legibility and shimmer.
 
 Keep these materials alongside the prototype as the pilot develops. Start with short prompts and a rubric.
 
@@ -238,26 +257,59 @@ Use these references when brainstorming new game concepts, designing reference c
 
 Before building any emulator visuals, explore what would make someone want to carry this toy and open it every day. Use sketches and static mock-ups. Keep the study small enough to choose a direction in one review.
 
-- [ ] Collect a short reference board from pocket toys, folding gadgets and handhelds. Annotate what makes each feel inviting, pocketable or easy to use.
-- [ ] Sketch three distinct clamshell concepts side by side, open and closed at the same scale. Vary silhouette, proportions, materials, colours and button shapes. Show the hinge, keyring attachment and both shoulder controls. Use the same 23 mm screen and sample game in all three.
+See [DESIGN.md](DESIGN.md) and the [five-page study](output/pdf/gotchi-study.pdf). Use Pip (01) with Drift’s circular D-pad for the first build. Keep Relay (02) as a fallback pending the hands-on check.
+
+- [x] Collect a short reference board from pocket toys, folding gadgets and handhelds. Annotate what makes each feel inviting, pocketable or easy to use.
+- [x] Sketch three distinct clamshell concepts side by side, open and closed at the same scale. Vary silhouette, proportions, materials, colours and button shapes. Show the hinge, keyring attachment and both auxiliary controls on Pip. Use the same 23 mm screen and sample game in all three.
 - [ ] Check the strongest layouts with a printable 1:1 outline. Compare thumb reach, accidental presses, lid access and readability of a game and system menu. Flag assumptions that need a physical prototype.
-- [ ] Mock up the emulator on desktop and phone. Show how to open the closed toy, how the controls fit around the screen at play size, and where zoom, calibration and the experiment drawer sit without obscuring play.
-- [ ] Review the concepts together and select or combine a direction. Record the mock-ups, decision, trade-offs and remaining questions in `DESIGN.md`. Use the selected design for the first playable build.
+- [x] Mock up the emulator on desktop and phone. Show how to open the closed toy, how the controls fit around the screen at play size, and where zoom, calibration and the experiment drawer sit without obscuring play.
+- [x] Review the concepts together and select or combine a direction. Record the mock-ups, decision, trade-offs and remaining questions in `DESIGN.md`. Use the selected design for the first playable build.
 
 ### Phase 0B — Scaffold
 
 Keep each implementation phase runnable. Use the smallest implementation that answers the next question.
 
-- [ ] Set up Vite, strict TypeScript, `dev`, `build` (type-check then bundle) and `preview`. Enable `noUncheckedIndexedAccess`, `noImplicitOverride` and `noUnusedLocals`.
-- [ ] Put section 3 in `src/types.ts`. Boot a 128 × 128 test pattern from `src/main.ts` and verify physical calibration.
+- [x] Set up Vite, strict TypeScript, `dev`, `build` (type-check then bundle) and `preview`. Enable `noUncheckedIndexedAccess`, `noImplicitOverride` and `noUnusedLocals`.
+- [x] Put section 3 in `src/types.ts`. Boot a 128 × 128 test pattern from `src/main.ts`.
+- [ ] Verify physical calibration with a ruler on the target display.
 
 ### Phase 1 — A toy you can play
 
-- [ ] Build the framebuffer, bitmap font and primitives in `display.ts`. Check lines, circles, clipping, sprites and glyphs on a fixed test screen.
-- [ ] Add the fixed loop, seeded RNG, keyboard and multitouch input, feedback channels and the clamshell from `DESIGN.md` in `index.html` and `style.css`.
+- [x] Build the framebuffer, bitmap font and primitives in `display.ts`. Check lines, circles, clipping, sprites and glyphs on a fixed test screen.
+- [x] Add the fixed loop, seeded RNG, keyboard and multitouch input, feedback channels and the clamshell from `DESIGN.md` in `index.html` and `style.css`.
 - [ ] Start with a beep and a short sequence. Test all three pulse widths, noise, a slide, vibrato and a fading note. Check interruption mid-jingle, mute, persisted master levels and independent vibration. Verify the same replay produces the same game state with sound on or off.
-- [ ] Implement the lid and system menu in `os.ts`. Test closing during movement, during a queued sound and vibration, and while paused. Verify silence, no catch-up and no stuck inputs on reopening.
-- [ ] Make one polished reference cart, e.g. `src/carts/dodger.ts`. Test the first five seconds, silent play, readability, restart and feel at actual size. Revise the API before generating games.
+- [x] Implement the lid and system menu in `os.ts`. Test closing during movement, during a queued sound and vibration, and while paused. Verify silence, no catch-up and no stuck inputs on reopening.
+- [x] Build the first reference cart in `src/carts/starfall.ts`. Verify silent replay and one-button retry.
+- [ ] Check the first five seconds without coaching, readability and feel at actual size. Audition the cues and try vibration on a physical device. Revisit the API before generating games.
+
+Run `pnpm dev` for the prototype, `pnpm test` for display and cart checks and `pnpm build` for the strict production build. Lab contains the display pattern, ruler and feedback tests. Starfall uses seed 1 for repeated runs.
+
+### Exploratory games
+
+The prototype boots into a local library using `src/carts/index.ts`. Use the D-pad and A to launch a cart. Game menu → How To shows the controls. Home → Library leaves the current run. Best scores are saved per cart. These exploratory builds are outside the generation pilot.
+
+| Cart | Controls and goal | What to test at size |
+| --- | --- | --- |
+| The Lighthouse | Explore Gull Rock in first person. Up/down walks, left/right turns, A interacts and B opens the chart. Use the tide boots, lantern and rope to recover oil and a prism, then light the beacon. | Are the routes legible on a 128-pixel screen? Can you find the cave shortcut and use the tower to orient yourself? |
+| Little Kingdom | Grow an isometric island to 12 folk and 8 joy by the end of year four. A builds or inspects. B opens the council. Review the harvest and choose a policy before voting. | Are the active tile, neighbouring bonuses and winter shortages clear at physical size? |
+| Pocket Dungeon | Select a numbered delve with left/right and a kit with up/down. Walk into foes, A pulses or waits, B opens the map and bag. Take the crown on floor five. | Can you spot attack warnings, revisit missed items and win with different kits? |
+| Pinball | Hold and release A to launch. Left or B flips left, right or A flips right. Up nudges. Light the three planets for multiball, then shoot the left orbit to build the multiplier. | Can you track a fast return while the table scrolls and use both flippers comfortably? |
+| Night Shift | Investigate a bell beneath the Tide Hotel. Up/down changes floors, left/right selects a point of interest, A interacts and B opens the notebook or backs out of a choice. | Can you follow the guest accounts, solve both puzzles without sound and discover all three endings? |
+| Night Run | Steer, draft behind traffic and overtake. A boosts, B brakes. | Can you judge the bend and distinguish pickups from cars? |
+| Dice Vale | Pick a guard die with left/right. B rerolls it once. A attacks with the other two. Choose healing or strength between foes. | Can you predict the damage and spot doubles? |
+| Prism | Route light through every crystal on eight untimed boards. A flips a mirror, B undoes. Neighbours turn together from board four. | Can you see which mirrors will turn and plan several moves ahead? |
+| Beat Club | Tap B on the upper lane and A on the lower lane as notes cross the rings. Play three songs. | Can you keep a chain going with sound off? |
+| Moon Links | Aim with the D-pad. Hold and release A to swing. B toggles the putter. Sink each of six holes in eight shots or fewer. | Can you read the terrain, wind and power gauge? |
+| Ink Bay | Steer the lure into fish. Hold A to reel, release during a struggle, B cuts the line. Catch all four kinds for a bonus. | Can you see tension building and follow the lure across the light and dark water? |
+| Windpost | Move left/right, jump with A and hold B to glide. Collect three letters on each island and deliver them at the post office. Land on bugs and use springboards for height. | Can a player time the jump, release A and reach B comfortably? Are the next landing and mail visible? |
+| Bell Tide | Push crates onto rings, ring the bell with A to exchange water and planks, undo with B. Reach the door in six rooms and choose who calls the ferry. | Can a player distinguish open doors, water, targets and crates? Does the final choice make the owner and pet feel distinct? |
+| Starfall | Move left/right to collect stars and dodge rocks. | Compare the short score chase with the longer games. |
+
+Little Kingdom saves one island locally through the OS after construction, clearing and season votes. Restart returns to its title. Resume restores the island. B on the title offers a confirmed reset. At the end of year four, A banks the score and B continues without a deadline. Time passes only when you vote.
+
+The Lighthouse autosaves one voyage locally, including facing, discovered cave passages, equipment and solved puzzles. The title offers resume and a confirmed new voyage. Unfinished dial inputs reset when you leave a puzzle.
+
+Other carts keep progress, checkpoints and undo history for the current run. Pause with the Game menu or close the lid to take a break.
 
 ### Phase 2 — Test the idea early
 
@@ -267,14 +319,20 @@ Keep each implementation phase runnable. Use the smallest implementation that an
 
 ### Phase 3 — Test the daily habit
 
+- [ ] Try the three-visit story above with saved choices, offline resume and a later callback. Compare voluntary return visits after story days and game days.
+
 - [ ] Add the local release queue, library, daily schedule and saved scores. Verify offline play after initial installation, stable daily challenges, and persistence across reloads.
 - [ ] Run the return-visit trial. Document results, setup, how to add a game and how to reproduce a challenge in the README.
 
 ### Later — only as needed
 
+- [ ] Test [closed clearance](DESIGN.md#closed-clearance). Try recessing the display so the rim takes the load and the lid clears the circular D-pad and A/B, even under pocket pressure.
+
 - [ ] Add deterministic replay from seed, cart version and per-tick inputs. Add a second reference cart such as Snake if it helps test the API.
 - [ ] Before enabling live paste, isolate execution, restrict access to host APIs and add a watchdog that can terminate a hung cart. Verify that errors and infinite loops leave the shell responsive. A TypeScript interface or worker alone does not enforce those restrictions.
-- [ ] Test a life-size enclosure, shoulder reach, lid detection, piezo and motor. Measure battery use, frame time and memory on a candidate microcontroller such as the nRF52840. Decide whether to run scripts or port games, then investigate update delivery.
+- [ ] Check the [two-board layout](DESIGN.md#display-and-hinge-packaging) against the full rectangular LCD and fixed flex connection behind it. Cycle-test a separate flex-rated wire harness through the hinge before fixing enclosure dimensions.
+- [ ] Compare [two and three AAA cells](DESIGN.md#battery-fit) with smaller power options before setting the base dimensions. Include the holder, contacts, door and PCB.
+- [ ] Test a life-size enclosure, recessed button reach, lid detection, piezo and motor. Measure battery use, frame time and memory on a candidate microcontroller such as the nRF52840. Decide whether to run scripts or port games, then investigate update delivery.
 
 ### Hardware note — passive piezo trial
 
