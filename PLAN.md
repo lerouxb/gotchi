@@ -41,8 +41,9 @@ Button placement, symbols and key bindings are prototype defaults. Support simul
 
 Prototype **one piezo voice and one vibration channel** so we can evaluate either or both before choosing components.
 
-- Start Web Audio on a user gesture. Model a tiny monophonic synthesizer in `src/audio.ts`. Choose a pulse wave (12.5%, 25% or 50% duty) or generated noise for percussion. Support pitch slides, vibrato, attack and decay, four relative note levels and sequences. Leave sample playback and mixing out of the prototype.
+- Start Web Audio on a user gesture. Model a tiny monophonic synthesizer in `src/audio.ts`. Choose a pulse wave (12.5%, 25% or 50% duty) or generated noise for percussion. Support pitch slides, vibrato, attack and decay, four relative note levels and sequences. Tracker extends this in the browser with a four-channel sequencer. Its one-voice mode time-shares the parts to approximate the hardware constraint.
 - Schedule notes on the audio clock so brief cues work between game ticks. A new beep, sound or sequence replaces the current voice and cancels all remaining notes. Stop and disconnect finished nodes. Generate noise independently of the gameplay RNG so muting never changes a run.
+- Tracker and Loop Pad schedule overlapping sounds with `api.sequencer` and use its audio clock for note timing. Opening a menu or closing the lid silences queued voices and pauses transport. The other carts keep their existing monophonic behaviour.
 - Use browser vibration when available. Show a timed indicator in the drawer even without a motor. A new pattern replaces the previous one. Judge tactile feel on a physical device.
 - Persist OS Volume (Off / Low / Medium / High) and Vibration (On / Off) independently. Scale the cart’s relative note level by the master volume. Selecting Off immediately cancels audio, including queued notes. Disabled or unavailable channels silently ignore requests. Keep essential cues visible when both are off.
 - Stop both channels and discard pending events on pause, lid close, exit, restart or failure. Defer hardware limits until component tests.
@@ -93,6 +94,12 @@ export type Sound = {
 export type Note = Sound | readonly [freqHz: number, durationMs: number];
 
 export interface CartAPI {
+  readonly sequencer?: {
+    readonly time: number | null; // Audio clock in seconds, null when unavailable.
+    readonly generation: number; // Changes when the host silences playback.
+    schedule(sound: Sound, time: number): void;
+    stop(): void;
+  };
   load?(): string | null; // Per-cart save, or null if absent or unavailable.
   save?(data: string): boolean; // False if local persistence fails.
   readonly bestScore?: number; // Highest completed score for this cart.
@@ -290,6 +297,8 @@ The prototype boots into a local library using `src/carts/index.ts`. Use the D-p
 
 | Cart | Controls and goal | What to test at size |
 | --- | --- | --- |
+| Loop Pad | Tap A to toggle a step and B to play. Hold A and move to tune. Hold B for layer switching, mixing and pattern selection. | Compare with Tracker at 23 mm. Can you distinguish the playback step from the cursor and make a beat with one thumb? |
+| Tracker | A plays a song or stops at the current row. B from the list opens the editor. In the grid A edits notes and B opens controls. While playing, Up loops a bar, Down toggles single-voice playback and B returns to songs. | Compare the three demos at different volumes. Can you follow the parts and hear the trade-offs of a single voice? |
 | The Lighthouse | Explore Gull Rock in first person. Up/down walks, left/right turns, A interacts and B opens the chart. Use the tide boots, lantern and rope to recover oil and a prism, then light the beacon. | Are the routes legible on a 128-pixel screen? Can you find the cave shortcut and use the tower to orient yourself? |
 | Little Kingdom | Grow an isometric island to 12 folk and 8 joy by the end of year four. A builds or inspects. B opens the council. Review the harvest and choose a policy before voting. | Are the active tile, neighbouring bonuses and winter shortages clear at physical size? |
 | Pocket Dungeon | Select a numbered delve with left/right and a kit with up/down. Walk into foes, A pulses or waits, B opens the map and bag. Take the crown on floor five. | Can you spot attack warnings, revisit missed items and win with different kits? |
@@ -308,6 +317,10 @@ The prototype boots into a local library using `src/carts/index.ts`. Use the D-p
 Little Kingdom saves one island locally through the OS after construction, clearing and season votes. Restart returns to its title. Resume restores the island. B on the title offers a confirmed reset. At the end of year four, A banks the score and B continues without a deadline. Time passes only when you vote.
 
 The Lighthouse autosaves one voyage locally, including facing, discovered cave passages, equipment and solved puzzles. The title offers resume and a confirmed new voyage. Unfinished dial inputs reset when you leave a puzzle.
+
+Loop Pad stores three editable demos and three sketch slots independently of Tracker. Each layer has its own cycle length and level. The tempo and swing apply to the whole loop. A long press on either button keeps the corresponding controls open until you pick a menu or tap to finish.
+
+Tracker autosaves the three editable demos and two sketches together locally. Resetting one slot requires confirmation. Each song has up to eight bars of 16 steps. The clipboard and playback settings last only for the session.
 
 Other carts keep progress, checkpoints and undo history for the current run. Pause with the Game menu or close the lid to take a break.
 
@@ -333,6 +346,12 @@ Other carts keep progress, checkpoints and undo history for the current run. Pau
 - [ ] Check the [two-board layout](DESIGN.md#display-and-hinge-packaging) against the full rectangular LCD and fixed flex connection behind it. Cycle-test a separate flex-rated wire harness through the hinge before fixing enclosure dimensions.
 - [ ] Compare [two and three AAA cells](DESIGN.md#battery-fit) with smaller power options before setting the base dimensions. Include the holder, contacts, door and PCB.
 - [ ] Test a life-size enclosure, recessed button reach, lid detection, piezo and motor. Measure battery use, frame time and memory on a candidate microcontroller such as the nRF52840. Decide whether to run scripts or port games, then investigate update delivery.
+
+### Speaker simulation
+
+In Lab, switch between the default 4 kHz piezo, a 2.4 kHz piezo and unfiltered audio while a track plays. The choice persists locally. Test audio starts with a 110 Hz to 4 kHz pitch comparison. Tracker’s one-voice mode controls note scheduling separately.
+
+The nominal frequencies come from [Murata’s external-drive sounder examples](https://www.murata.com/-/media/webrenewal/support/faqs/products/sound/sounder/char/sc0002/p37e.ashx?la=en). The curves are estimates. Both presets use a second-order high-pass at 0.3 times the nominal frequency, a 9 dB peak at that frequency with Q of 5, a second-order low-pass at 1.8 times that frequency and 6 dB of output trim. Compare with a measured frequency sweep in the final case before using this to judge hardware loudness.
 
 ### Hardware note — passive piezo trial
 

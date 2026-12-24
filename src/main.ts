@@ -197,10 +197,26 @@ document.querySelector<HTMLInputElement>("#pattern")!.onchange = (e) => {
   resetClock();
   render();
 };
+for (const option of document.querySelectorAll<HTMLInputElement>(
+  "#speaker input",
+)) {
+  option.checked = option.value === fx.speaker;
+  option.onchange = () => fx.selectSpeaker(option.value);
+  option.onclick = (event) => {
+    if (event.detail > 0) option.blur();
+  };
+}
 document.querySelector("#sound")!.addEventListener("click", () => {
   if (os.closed) return;
   fx.unlock();
   fx.play([
+    ...[110, 220, 440, 880, 2400, 4000].map((frequency) => ({
+      frequency,
+      duration: 180,
+      attack: 5,
+      decay: 45,
+      volume: 2 as const,
+    })),
     [523, 120],
     { frequency: 659, duty: 0.125, duration: 150 },
     { frequency: 784, duty: 0.25, endFrequency: 1046, duration: 180 },

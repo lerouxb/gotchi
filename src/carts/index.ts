@@ -1,3 +1,5 @@
+import loopPad from "./loopPad";
+import tracker from "./tracker";
 import lighthouse from "./lighthouse";
 import kingdom from "./kingdom";
 import dungeon from "./dungeon";
@@ -14,6 +16,8 @@ import moonlinks from "./moonlinks";
 import inkbay from "./inkbay";
 
 export const library = [
+  { cart: loopPad, genre: "MUSIC" },
+  { cart: tracker, genre: "MUSIC" },
   { cart: lighthouse, genre: "3D ADVENTURE" },
   { cart: kingdom, genre: "CITY SIM" },
   { cart: dungeon, genre: "ROGUELIKE" },

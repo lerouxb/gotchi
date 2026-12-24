@@ -99,6 +99,7 @@ export function press(source: string, key: Key | MenuKey) {
   document.querySelector('[data-key="' + key + '"]')?.classList.add("held");
 }
 const api: CartAPI = {
+  sequencer: fx.sequencer,
   load() {
     try {
       return localStorage.getItem("pip.save.v1." + cart.meta.id);

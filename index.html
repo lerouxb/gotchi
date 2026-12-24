@@ -114,6 +114,20 @@
       </fieldset>
       <label><input id="invert" type="checkbox" /> Invert LCD</label>
       <label><input id="pattern" type="checkbox" /> Test pattern</label>
+      <fieldset id="speaker">
+        <legend>Speaker simulation</legend>
+        <label
+          ><input type="radio" name="speaker" value="4000" /> Piezo 4 kHz</label
+        >
+        <label
+          ><input type="radio" name="speaker" value="2400" /> Piezo 2.4
+          kHz</label
+        >
+        <label
+          ><input type="radio" name="speaker" value="flat" /> Unfiltered</label
+        >
+      </fieldset>
+      <button id="sound">Test audio</button>
       <h3>Physical size</h3>
       <p>
         Match the line to 20 mm on a ruler. Recheck after zooming or switching
@@ -130,7 +144,7 @@
       />
       <button id="save">Save and view 23 mm</button>
       <h3>Feedback</h3>
-      <button id="sound">Test audio</button> <button id="motor">Vibrate</button>
+      <button id="motor">Vibrate</button>
       <p id="indicator">Vibration indicator</p>
       <p>Change volume and vibration in Home.</p>
       <h3>Keys</h3>

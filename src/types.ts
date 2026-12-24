@@ -35,6 +35,12 @@ export type Sound = {
 export type Note = Sound | readonly [freqHz: number, durationMs: number];
 
 export interface CartAPI {
+  readonly sequencer?: {
+    readonly time: number | null; // Audio clock in seconds, null when unavailable.
+    readonly generation: number; // Changes when the host silences playback.
+    schedule(sound: Sound, time: number): void;
+    stop(): void;
+  };
   load?(): string | null;
   save?(data: string): boolean;
   readonly bestScore?: number; // Highest completed score for this cart.

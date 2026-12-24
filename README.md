@@ -14,6 +14,14 @@ The [game library](src/carts) includes 14 AI-assisted games, from pinball and tu
 
 Built with **TypeScript, Canvas and Vite**. Each game uses the same [cartridge API](src/types.ts) for drawing, input, sound and local saves. The simulator also lets you preview the proposed 23 mm screen at physical size.
 
+## Music
+
+**Loop Pad** puts 16 steps on one screen. Tap **X** to play or stop and **Z** to toggle a step. Hold **Z** and use the arrows to change pitch or articulation. Hold **X** and use left/right to switch layers, up for the mixer or down for loops. A long press without a direction keeps the controls open for mouse or touch input.
+
+Open **Tracker** to play three original chiptunes or write your own in two sketch slots. Press **Z** to play, **X** to return to the songs and **Down** during playback to compare the four-channel mix with a single voice.
+
+In **Lab → Speaker simulation**, switch between two piezo approximations and unfiltered audio while a song plays.
+
 ## Run locally
 
 With Node.js 24 and pnpm installed, run
