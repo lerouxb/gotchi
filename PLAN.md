@@ -301,6 +301,7 @@ The prototype boots into a local library using `src/carts/index.ts`. Use the D-p
 
 | Cart | Controls and goal | What to test at size |
 | --- | --- | --- |
+| Echo Grove | Choose Normal or Reverse with left/right, Z starts, arrows repeat the calls. X replays once and Q opens practice. | Can you follow double notes with the sound off and distinguish the calls through the piezo filter? |
 | Blackwood | Left/right selects a card, Z plays it, X ends the turn and Q opens the deck. Draft or heal between fights. | Can you spot the Sap cost, predict incoming damage and use block before Ram? |
 | Hexwheel | Left/right picks a reel, X holds, Z spins, Down strikes. Q shows symbols and relics. | Can you compare incoming damage against block and decide whether to respin? |
 | Iron Orchard | Arrows drive, Z fires, hold X to lock aim. Q pauses on radar, Z opens options. | Can you spot incoming fire, bank shots off steel and distinguish tanks at size? |

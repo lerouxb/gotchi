@@ -8,7 +8,11 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 ## Games
 
-The [game library](src/carts) includes 18 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+The [game library](src/carts) includes 19 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+
+![Echo Grove, Blackwood, Hexwheel, Iron Orchard, Briar Vale and Pinball](output/grove-gallery.png)
+
+**Echo Grove** is a musical memory game. Watch the animals, then repeat their calls with the arrow keys. Press **X** for one replay per round or **Q** to practise. Choose Reverse on the title screen to play each sequence backwards. All cues work with the sound off.
 
 **Blackwood** is a forest deck-builder starring your pet. Use left/right to pick a card, **Z** to spend Sap and play it, **X** to end your turn and **Q** to browse the deck. Match your block to the incoming damage shown under FOE to stop Web and Drain. At camp, draft a card or rest for 8 HP.
 

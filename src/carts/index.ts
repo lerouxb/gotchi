@@ -1,3 +1,4 @@
+import echoGrove from "./echoGrove";
 import blackwood from "./blackwood";
 import hexwheel from "./hexwheel";
 import ironOrchard from "./ironOrchard";
@@ -20,6 +21,7 @@ import moonlinks from "./moonlinks";
 import inkbay from "./inkbay";
 
 export const library = [
+  { cart: echoGrove, genre: "MEMORY" },
   { cart: blackwood, genre: "DECK RPG" },
   { cart: hexwheel, genre: "SLOT RPG" },
   { cart: ironOrchard, genre: "TANK COMBAT" },
