@@ -124,6 +124,38 @@ const font = (
   .split(" ")
   .map((hex) => hex.match(/../g)!.map((pair) => parseInt(pair, 16)));
 
+function drawGlyph(
+  ch: string,
+  x: number,
+  y: number,
+  color: Bit,
+  scale: number,
+  compact = false,
+) {
+  font[letters.indexOf(ch)]?.forEach((col, i) => {
+    // Narrow one interior column, keeping the outer strokes and + stem full width.
+    const width = compact && i === 3 ? 1 : scale;
+    for (let j = 0; j < 7; j++)
+      if (col & (1 << j)) gfx.rect(x, y + j * scale, width, scale, color, true);
+    x += width;
+  });
+}
+
+// All library rows have 120 pixels after the left inset. Keep the 14px height.
+export function cartTitle(
+  label: string,
+  y: number,
+  color: Bit,
+  center = false,
+) {
+  const pitch = 10;
+  let x = center ? 65 - Math.floor((label.length * pitch) / 2) : 3;
+  for (const ch of label.toUpperCase()) {
+    drawGlyph(ch, x, y, color, 2, true);
+    x += pitch;
+  }
+}
+
 function pset(x: number, y: number, color: Bit = 1) {
   x = Math.round(x);
   y = Math.round(y);
@@ -213,11 +245,7 @@ export const gfx: GfxAPI = {
   text(str, x, y, color = 1, scale = 1) {
     scale = Math.max(1, Math.round(scale));
     for (const ch of str.toUpperCase()) {
-      font[letters.indexOf(ch)]?.forEach((col, i) => {
-        for (let j = 0; j < 7; j++)
-          if (col & (1 << j))
-            gfx.rect(x + i * scale, y + j * scale, scale, scale, color, true);
-      });
+      drawGlyph(ch, x, y, color, scale);
       x += 6 * scale;
     }
   },

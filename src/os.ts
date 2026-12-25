@@ -1,6 +1,6 @@
 import type { CartAPI, InputState } from "./types";
 import { library } from "./carts";
-import { gfx as g, pattern, pet, owner } from "./display";
+import { gfx as g, cartTitle, pattern, pet, owner } from "./display";
 import * as fx from "./audio";
 
 type Key = keyof InputState;
@@ -8,7 +8,7 @@ export type MenuKey = "system" | "gameMenu";
 type Mode = "game" | "over" | "library" | "error";
 let mode: Mode = "library";
 let cursor = 0;
-let cart: (typeof library)[number]["cart"] = library[0].cart;
+let cart: (typeof library)[number]["cart"] = library[0]!.cart;
 let menu: MenuKey | null = null;
 let panel: "page" | "characters" | null = null;
 let editingPet = false;
@@ -155,14 +155,16 @@ const api: CartAPI = {
     localStorage.setItem(bestKey(id), String(best(id)));
   },
 };
+let resultFrame = 0;
 function restart(showTitle = false) {
   transition("game");
-  waiting = showTitle;
+  resultFrame = 0;
   seed = 1;
   score = 0;
   input = snapshot();
   run = cart.create();
-  run.init(api);
+  waiting = showTitle && !run.animatedTitle;
+  run.init(api, showTitle);
 }
 run.init(api);
 
@@ -234,18 +236,13 @@ export function update() {
     run.update(api, 1 / 30);
   } else if (a.pressed) restart();
   else if (b.pressed) transition("library");
+  else if (mode === "over") resultFrame++;
 }
 
-// Tighten spacing for eleven-letter titles to fit the 123-pixel library row.
-function cartTitle(label: string, y: number, color: 0 | 1, center = false) {
-  const pitch = label.length > 10 ? 11 : 12;
-  const x = center ? 65 - Math.floor((label.length * pitch) / 2) : 3;
-  for (let i = 0; i < label.length; i++)
-    g.text(label[i]!, x + pitch * i, y, color, 2);
-}
-function title(label: string) {
+function title(label: string, game = false) {
   g.rect(0, 0, 128, 26, 1, true);
-  cartTitle(label, 6, 0, true);
+  if (game) cartTitle(label, 6, 0, true);
+  else g.text(label, 65 - 6 * label.length, 6, 0, 2);
 }
 export function draw() {
   if (closed) return;
@@ -272,7 +269,7 @@ export function draw() {
     return;
   }
   if (menu) {
-    title(menu === "system" ? "HOME" : cart.meta.title);
+    title(menu === "system" ? "HOME" : cart.meta.title, menu === "gameMenu");
     entries().forEach((name, i) => {
       const y = 31 + 19 * i;
       if (selected === i) g.rect(2, y - 2, 124, 18, 1, true);
@@ -317,6 +314,8 @@ export function draw() {
     g.rect(84, 106, 42, 17, 1, true);
     g.text("Z PLAY", 88, 111, 0);
   } else {
+    if (mode === "over" && run.drawResult)
+      return run.drawResult(g, resultFrame);
     title(mode === "error" ? "ERROR" : "ROUND END");
     g.text("SCORE " + score, 5, 38, 1, 2);
     g.text("BEST " + best(cart.meta.id), 5, 61, 1, 2);

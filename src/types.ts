@@ -88,7 +88,7 @@ export interface GfxAPI {
 
 export interface CartMeta {
   id: string;
-  title: string; // Max 11 chars
+  title: string; // Max 12 chars including the + suffix for steered editions
   author: "human" | "ai-raw" | "ai-steered";
   version: number;
 }
@@ -103,7 +103,11 @@ export interface CartInstance {
   readonly handlesGameButton?: boolean;
   /** Up to three read-only pages. Labels fit ten characters. */
   readonly menuPages?: readonly { label: string; draw(gfx: GfxAPI): void }[];
-  init(api: CartAPI): void;
+  /** Animated titles receive updates while waiting for the start button. */
+  readonly animatedTitle?: boolean;
+  init(api: CartAPI, showTitle?: boolean): void;
+  /** The host still records scores and handles retry and library input. */
+  drawResult?(gfx: GfxAPI, frame: number): void;
   update(api: CartAPI, dt: number): void;
   draw(gfx: GfxAPI): void;
 }

@@ -1,3 +1,6 @@
+import type { Cart } from "../types";
+import sunlancePlus from "./sunlancePlus";
+import sunlance from "./sunlance";
 import ricochet from "./ricochet";
 import cascade from "./cascade";
 import letterpress from "./letterpress";
@@ -16,6 +19,7 @@ import nightShift from "./nightShift";
 import windpost from "./windpost";
 import belltide from "./belltide";
 import starfall from "./starfall";
+import starfallPlus from "./starfallPlus";
 import nightRun from "./nightRun";
 import prism from "./prism";
 import diceduel from "./diceduel";
@@ -23,7 +27,8 @@ import beatclub from "./beatclub";
 import moonlinks from "./moonlinks";
 import inkbay from "./inkbay";
 
-export const library = [
+const collection: { cart: Cart; genre: string; plus?: Cart }[] = [
+  { cart: sunlance, plus: sunlancePlus, genre: "SHMUP" },
   { cart: ricochet, genre: "ARCADE" },
   { cart: cascade, genre: "PUZZLE" },
   { cart: letterpress, genre: "WORD GRID" },
@@ -47,5 +52,15 @@ export const library = [
   { cart: inkbay, genre: "FISHING" },
   { cart: windpost, genre: "PLATFORM" },
   { cart: belltide, genre: "ADVENTURE" },
-  { cart: starfall, genre: "ARCADE" },
-] as const;
+  { cart: starfall, plus: starfallPlus, genre: "ARCADE" },
+];
+
+// Register a steered cart alongside its original, with its own ID for saves and scores.
+export const library = collection.flatMap(({ cart, genre, plus }) =>
+  plus
+    ? [
+        { cart, genre },
+        { cart: plus, genre },
+      ]
+    : [{ cart, genre }],
+);

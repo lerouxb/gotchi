@@ -130,7 +130,7 @@ export interface GfxAPI {
 
 export interface CartMeta {
   id: string;
-  title: string; // Max 11 chars
+  title: string; // Max 12 chars including the + suffix for steered editions
   author: "human" | "ai-raw" | "ai-steered";
   version: number;
 }
@@ -298,10 +298,12 @@ Run `pnpm dev` for the prototype, `pnpm test` for display and cart checks and `p
 
 ### Exploratory games
 
-The prototype boots into a local library using `src/carts/index.ts`. Use the D-pad and Z to launch a cart. Q usually opens the game menu. Home → Library leaves the current run. Best scores are saved per cart. These exploratory builds are outside the generation pilot. Use `ai-raw` when the human picked a genre or concept. Reserve `ai-steered` for versions with hands-on human game design.
+The prototype boots into a local library using `src/carts/index.ts`. Use the D-pad and Z to launch a cart. Q usually opens the game menu. Home → Library leaves the current run. Best scores are saved per cart. These exploratory builds are outside the generation pilot. Use `ai-raw` when the human picked a genre or concept. Reserve `ai-steered` for versions with hands-on human game design. Register each steered edition in the original entry’s `plus` field with a distinct ID and the original title followed by `+`. The library displays the pair on consecutive rows using the same compact font.
 
 | Cart | Controls and goal | What to test at size |
 | --- | --- | --- |
+| Sunlance | Steer with the arrows, hold Z to fire, tap X for a charged beam and Q to clear bullets once per sector. Destroy both guns before targeting the carrier core. | Can you distinguish incoming rounds from your own shots and tell when the core opens? |
+| Sunlance+ | Same controls as Sunlance. Shoot all three six-hit pods for wing guns, a shield, rapid fire and a 500-point set bonus. | Can you count the remaining hits, read the pod timer and dodge when a gun flashes? |
 | Cascade | Z turns a pair, Up swaps, Down accelerates and X drops. Join four alike. | Can you spot disconnected pieces falling into a chain? |
 | Letterpress | Trace five words with arrows and Z. X undoes, Q opens hints. Left on the title selects earlier UTC days. | Can you read the letters, track the cursor and correct an ambiguous path? |
 | Ricochet | X aims, Z launches, arrows steer the paddle. Hold X during play for slow motion. | Can you anticipate rebounds and distinguish bonuses from the ball? |
@@ -324,6 +326,7 @@ The prototype boots into a local library using `src/carts/index.ts`. Use the D-p
 | Ink Bay | Steer the lure into fish. Hold Z to reel, release during a struggle, X cuts the line. Catch all four kinds for a bonus. | Can you see tension building and follow the lure across the light and dark water? |
 | Windpost | Move left/right, jump with Z and hold X to glide. Collect three letters on each island and deliver them at the post office. Land on bugs and use springboards for height. | Can a player time the jump, release Z and reach X comfortably? Are the next landing and mail visible? |
 | Bell Tide | Push crates onto rings, ring the bell with Z to exchange water and planks, undo with X. Reach the door in six rooms and choose who calls the ferry. | Can a player distinguish open doors, water, targets and crates? Does the final choice make the owner and pet feel distinct? |
+| Starfall+ | Move left/right. Start with 30 seconds. Every five consecutive catches earn 1s, or 2s with a skim. Q pauses for stats, music and options. | Can you maintain ×4 fever and risk a close dodge every five stars to sustain overtime? |
 | Starfall | Move left/right to collect stars and dodge rocks. | Compare the short score chase with the longer games. |
 
 Little Kingdom saves one island locally through the OS after construction, clearing and season votes. Restart returns to its title. Resume restores the island. X on the title offers a confirmed reset. At the end of year four, Z banks the score and X continues without a deadline. Time passes only when you vote.

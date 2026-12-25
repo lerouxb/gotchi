@@ -8,7 +8,21 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 ## Games
 
-The [game library](src/carts) includes 22 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+The [game library](src/carts) includes 23 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+
+**Starfall+** is the first steered edition. Press **Up** from the top of the library to try it, or **Up** twice for the original. In Starfall+, catch 5, 10 and 15 stars in a row to reach ×2, ×3 and ×4 fever mode. A close dodge earns one extra point. A missed star or a hit breaks the streak.
+
+You start with **30 seconds**. Every five consecutive catches bank **+1 second**, or **+2 seconds** if you skimmed a rock during that group. After the star shower, overtime brings five stars every two seconds. Press **Q** to check your stats, toggle music, restart or read the rules.
+
+![Starfall+ entering fever mode and skimming a rock for a bonus point](output/starfall-plus.gif)
+
+![Sunlance title, bomber formation and carrier battle](output/sunlance.png)
+
+**Sunlance** is a vertical arcade shooter. Steer with the arrows and hold **Z** to fire. When the meter fills, press **X** for a piercing beam. **Q** clears incoming fire once per sector. Destroy both carrier guns to expose the core. Each victory repairs one hull point and sends you into a faster sector.
+
+**Sunlance+** adds a soundtrack and three supply pods per sector. Each pip above a target represents one hit. Shoot the pods before the line underneath runs out to get wing guns, a one-hit shield and rapid fire. Upgrades arrive automatically and reset each sector. Get all three for 500 bonus points. Watch for a flashing cross before enemies fire.
+
+![Sunlance+ collecting the shield and taking on two bombers](output/sunlance-plus.gif)
 
 ![Cascade, Letterpress and Ricochet](output/arcade-gallery.png)
 
