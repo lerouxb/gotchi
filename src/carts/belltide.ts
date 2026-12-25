@@ -154,7 +154,7 @@ function crossing(g: GfxAPI, tick: number, petCalled: boolean) {
   }
   g.text(petCalled ? "THE STARS ANSWER." : "THE BEACON ANSWERS.", 7, 82);
   g.text(petCalled ? "A NEW ISLAND AWAITS." : "TWO TICKETS HOME.", 5, 95);
-  g.text("A FINISH", 41, 114);
+  g.text("Z FINISH", 41, 114);
 }
 
 const belltide: Cart = {
@@ -162,7 +162,7 @@ const belltide: Cart = {
     id: "belltide",
     title: "Bell Tide",
     version: 1,
-    author: "ai-steered",
+    author: "ai-raw",
   },
   create() {
     let level = 0,
@@ -197,8 +197,8 @@ const belltide: Cart = {
         {
           label: "HOW TO",
           draw(g) {
-            g.text("A RING", 4, 4, 1, 2);
-            g.text("B UNDO", 4, 23, 1, 2);
+            g.text("Z RING", 4, 4, 1, 2);
+            g.text("X UNDO", 4, 23, 1, 2);
             g.text("RING ON DRY LAND.", 4, 46);
             g.text("WATER AND PLANKS", 4, 58);
             g.text("SWAP WITH THE TIDE.", 4, 70);
@@ -323,7 +323,7 @@ const belltide: Cart = {
             ["A BELL UNDER", "THE PIER...", "RING IT TO", "TURN THE TIDE."],
             ["THE GATE HAS", "A ROUND SEAL.", "PUSH THE BOX", "ONTO THE RING."],
             ["THE FERRY!", "I CAN HEAR IT.", "CLEAR THE", "BRIDGE FIRST."],
-            ["TWO SEALS.", "ONE BELL.", "B CAN UNDO", "ANY MOVE."],
+            ["TWO SEALS.", "ONE BELL.", "X CAN UNDO", "ANY MOVE."],
             ["A LIGHT IN", "THE FOG!", "LEAVE SPACE", "TO PUSH."],
             ["ONE LAST", "LOCK.", "WHO WILL CALL", "THE FERRY?"],
           ][level]!;
@@ -336,7 +336,7 @@ const belltide: Cart = {
             g.text(s, 37, 29 + i * 13 + (i >= 2 ? 8 : 0)),
           );
           g.line(4, 93, 123, 93);
-          g.text("A ENTER", 23, 103, 1, 2);
+          g.text("Z ENTER", 23, 103, 1, 2);
           return;
         }
         if (phase === "ending") return crossing(g, sailing, speaker === 1);
@@ -347,7 +347,7 @@ const belltide: Cart = {
           g.rect(7 + speaker * 61, 27, 52, 49);
           g.text("WHO CALLS?", 5, 82, 1, 2);
           g.text("< YOU    PET >", 23, 102);
-          g.text("A CHOOSE", 41, 116);
+          g.text("Z CHOOSE", 41, 116);
           return;
         }
         const grid = room(),
@@ -392,8 +392,8 @@ const belltide: Cart = {
           warning
             ? "CLEAR THE BRIDGE"
             : open
-              ? "A RING   B UNDO   >"
-              : "PUSH X TO O   B UNDO",
+              ? "Z RING   X UNDO   >"
+              : "PUSH X TO O   X UNDO",
           4,
           120,
         );

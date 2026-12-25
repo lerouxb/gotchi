@@ -1,3 +1,6 @@
+import blackwood from "./blackwood";
+import hexwheel from "./hexwheel";
+import ironOrchard from "./ironOrchard";
 import briar from "./briar";
 import loopPad from "./loopPad";
 import tracker from "./tracker";
@@ -11,12 +14,15 @@ import belltide from "./belltide";
 import starfall from "./starfall";
 import nightRun from "./nightRun";
 import prism from "./prism";
-import dicevale from "./dicevale";
+import diceduel from "./diceduel";
 import beatclub from "./beatclub";
 import moonlinks from "./moonlinks";
 import inkbay from "./inkbay";
 
 export const library = [
+  { cart: blackwood, genre: "DECK RPG" },
+  { cart: hexwheel, genre: "SLOT RPG" },
+  { cart: ironOrchard, genre: "TANK COMBAT" },
   { cart: briar, genre: "ADVENTURE" },
   { cart: loopPad, genre: "MUSIC" },
   { cart: tracker, genre: "MUSIC" },
@@ -26,7 +32,7 @@ export const library = [
   { cart: pinball, genre: "ARCADE" },
   { cart: nightShift, genre: "MYSTERY" },
   { cart: nightRun, genre: "RACING" },
-  { cart: dicevale, genre: "DICE RPG" },
+  { cart: diceduel, genre: "DICE RPG" },
   { cart: prism, genre: "OPTICS" },
   { cart: beatclub, genre: "RHYTHM" },
   { cart: moonlinks, genre: "GOLF" },

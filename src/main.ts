@@ -101,12 +101,11 @@ window.addEventListener("keydown", (event) => {
   event.preventDefault();
   if (!event.repeat) {
     fx.unlock();
-    os.press(event.code, key);
-    refreshMenu(key);
+    press(event.code, key);
   }
 });
-function refreshMenu(key: Key) {
-  if (key === "system" || key === "gameMenu") {
+function press(source: string, key: Key) {
+  if (os.press(source, key)) {
     resetClock();
     render();
   }
@@ -151,8 +150,7 @@ for (const el of document.querySelectorAll<HTMLElement>(
     fx.unlock();
     el.setPointerCapture(e.pointerId);
     const key = el === pad ? direction(e) : (el.dataset.key as Key);
-    os.press(String(e.pointerId), key);
-    refreshMenu(key);
+    press(String(e.pointerId), key);
   });
   for (const name of [
     "pointerup",

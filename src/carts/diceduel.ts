@@ -102,9 +102,9 @@ function die(g: GfxAPI, x: number, y: number, n: number, active: boolean) {
 }
 const cart: Cart = {
   meta: {
-    id: "dicevale",
-    title: "Dice Vale",
-    author: "ai-steered",
+    id: "diceduel",
+    title: "Dice Duel",
+    author: "ai-raw",
     version: 1,
   },
   create() {
@@ -143,8 +143,8 @@ const cart: Cart = {
             g.text("LEFT RIGHT PICKS IT", 4, 27);
             g.text("OTHER TWO ATTACK.", 4, 40);
             g.text("PAIR ADDS 5 DAMAGE", 4, 53);
-            g.text("B REROLL GUARD ONCE", 4, 69);
-            g.text("A PLAY TURN", 4, 84);
+            g.text("X REROLL GUARD ONCE", 4, 69);
+            g.text("Z PLAY TURN", 4, 84);
             g.text("YOU HIT FIRST.", 4, 99);
           },
         },
@@ -214,7 +214,7 @@ const cart: Cart = {
                 [784, 220],
               ]);
               if (stage === 2) {
-                ending = "VALE SAVED";
+                ending = "DUEL WON";
                 score += hp * 10;
               } else levelUp = true;
               api.setScore(score);
@@ -272,10 +272,10 @@ const cart: Cart = {
           g.text(label, 65 - 6 * label.length, 66, 0, 2);
           if (ending) {
             g.owner(10, 91, 2, 0);
-            g.text("A FINISH", 50, 98, 0);
+            g.text("Z FINISH", 50, 98, 0);
           } else {
-            g.text("A HEAL 6", 12, 88, 0, 2);
-            g.text("B ATK +2", 12, 108, 0, 2);
+            g.text("Z HEAL 6", 12, 88, 0, 2);
+            g.text("X ATK +2", 12, 108, 0, 2);
           }
           return;
         }
@@ -298,7 +298,7 @@ const cart: Cart = {
           }
         });
         g.rect(0, 114, 128, 14, 1, true);
-        g.text(used ? "A PLAY  B USED" : "A PLAY   B REROLL", 9, 117, 0);
+        g.text(used ? "Z PLAY  X USED" : "Z PLAY   X REROLL", 9, 117, 0);
       },
     };
   },

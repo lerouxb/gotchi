@@ -578,11 +578,11 @@ function create() {
     const n = yieldAt(realm, i, p);
     switch (p) {
       case "Castle":
-        return "A Royal charter";
+        return "Z Royal charter";
       case "Meadow":
-        return "A Build";
+        return "Z Build";
       case "Forest":
-        return "A Chop +2 wood";
+        return "Z Chop +2 wood";
       case "Farm":
         return realm.turn % 4 === 3
           ? "Dormant in winter"
@@ -623,14 +623,14 @@ function create() {
         center("Little", 1);
         center("Kingdom", 10, 0, 2);
         bar(102, 26, 1);
-        center(saved ? "A Resume" : "A Settle", 104, 0, 2);
-        if (saved) center("B New island", 120);
+        center(saved ? "Z Resume" : "Z Settle", 104, 0, 2);
+        if (saved) center("X New island", 120);
       } else {
         center(won(realm) ? "Golden age" : "Year four", 1, 0, 2);
         center("Score " + rank(realm), 17);
         bar(102, 26, 1);
         center(realm.people + " folk  " + realm.joy + " joy", 104);
-        center("A End   B Continue", 117);
+        center("Z End   X Continue", 117);
       }
       return;
     }
@@ -646,13 +646,13 @@ function create() {
               "End year 4 with",
               "12 folk and 8 joy.",
               "Build on meadows.",
-              "B opens council.",
+              "X opens council.",
               "Each vote advances",
               "one season.",
             ];
       lines.forEach((s, j) => center(s, 35 + j * 12));
       bar(111, 17);
-      center(mode === "reset" ? "A Replace   B Back" : "A To island", 116, 1);
+      center(mode === "reset" ? "Z Replace   X Back" : "Z To island", 116, 1);
       return;
     }
     if (mode === "council") {
@@ -685,7 +685,7 @@ function create() {
         94,
       );
       bar(110, 18);
-      center("A Vote    B Back", 115, 1);
+      center("Z Vote    X Back", 115, 1);
       return;
     }
     const building = mode === "build";
@@ -735,19 +735,19 @@ function create() {
       bar(89, 39, 1);
       center(p === "Forest" ? "Feeds sawmills" : describe(i, p), 91);
       center(p + "  " + (p === "Forest" ? "+2" : "+1") + " wood", 104);
-      center(p === "Forest" ? "A Chop   B Back" : "A Remove  B Back", 117);
+      center(p === "Forest" ? "Z Chop   X Back" : "Z Remove  X Back", 117);
     } else {
       center(timer ? alert : season + " " + year + " / " + p, 104);
       center(
         failed
           ? "Save failed"
           : p === "Meadow"
-            ? "A Build    B Vote"
+            ? "Z Build    X Vote"
             : p === "Castle"
-              ? "A Goal     B Vote"
+              ? "Z Goal     X Vote"
               : p === "Forest"
-                ? "A Chop     B Vote"
-                : "A Info     B Vote",
+                ? "Z Chop     X Vote"
+                : "Z Info     X Vote",
         117,
       );
     }
@@ -764,12 +764,12 @@ function create() {
     menuPages: [
       page("How to", [
         "Move to a meadow.",
-        "A build. Pick with",
-        "arrows. A confirms.",
-        "B cancels.",
-        "B on island: vote.",
+        "Z build. Pick with",
+        "arrows. Z confirms.",
+        "X cancels.",
+        "X on island: vote.",
         "Choose a policy.",
-        "A ends the season.",
+        "Z ends the season.",
         "Castle shows goal.",
         "Saves after changes.",
       ]),
@@ -805,7 +805,7 @@ const cart: Cart = {
   meta: {
     id: "little-kingdom",
     title: "Kingdom",
-    author: "ai-steered",
+    author: "ai-raw",
     version: 1,
   },
   create,

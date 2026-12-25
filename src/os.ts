@@ -34,7 +34,7 @@ pet.select(localStorage.getItem(petKey) ?? "");
 owner.select(localStorage.getItem(ownerKey) ?? "");
 const held = new Map<string, Key>();
 const taps = new Set<Key>();
-const keys: Key[] = ["up", "down", "left", "right", "a", "b"];
+const keys: Key[] = ["up", "down", "left", "right", "a", "b", "gameMenu"];
 
 function snapshot() {
   const active = new Set(held.values());
@@ -88,17 +88,28 @@ export function move(source: string, next: Key) {
   }
 }
 export function press(source: string, key: Key | MenuKey) {
-  if (closed || testing) return;
-  if (key === "system" || key === "gameMenu") {
-    if (key === "gameMenu" && (mode === "library" || mode === "error")) return;
+  if (closed || testing) return false;
+  if (
+    key === "gameMenu" &&
+    (mode === "library" || mode === "error" || menu === "system")
+  )
+    return false;
+  if (
+    key === "system" ||
+    (key === "gameMenu" && (menu || mode !== "game" || !run.handlesGameButton))
+  ) {
     setMenu(menu === key ? null : key);
-    return;
+    return true;
   }
   if (!Array.from(held.values()).includes(key)) taps.add(key);
   held.set(source, key);
   document.querySelector('[data-key="' + key + '"]')?.classList.add("held");
+  return false;
 }
 const api: CartAPI = {
+  openGameMenu() {
+    if (mode === "game" && !menu) setMenu("gameMenu");
+  },
   sequencer: fx.sequencer,
   load() {
     try {
@@ -241,13 +252,13 @@ export function draw() {
     g.text("<", 5, 94, 1, 2);
     g.text(name, 65 - 6 * name.length, 94, 1, 2);
     g.text(">", 113, 94, 1, 2);
-    g.text("UP/DOWN SWAP  B BACK", 4, 117);
+    g.text("UP/DOWN SWAP  X BACK", 4, 117);
     return;
   }
   if (panel === "page") {
     run.menuPages?.[selected - 2]?.draw(g);
     g.rect(0, 114, 128, 14, 1, true);
-    g.text("B BACK", 46, 118, 0);
+    g.text("X BACK", 46, 118, 0);
     return;
   }
   if (menu) {
@@ -294,13 +305,13 @@ export function draw() {
     g.text(entry.genre, 4, 105);
     g.text("BEST " + best(entry.cart.meta.id), 4, 117);
     g.rect(84, 106, 42, 17, 1, true);
-    g.text("A PLAY", 88, 111, 0);
+    g.text("Z PLAY", 88, 111, 0);
   } else {
     title(mode === "error" ? "ERROR" : "ROUND END");
     g.text("SCORE " + score, 5, 38, 1, 2);
     g.text("BEST " + best(cart.meta.id), 5, 61, 1, 2);
-    g.text("A RETRY", 12, 91, 1, 2);
-    g.text("B LIBRARY", 12, 114);
+    g.text("Z RETRY", 12, 91, 1, 2);
+    g.text("X LIBRARY", 12, 114);
   }
 }
 export function fail(error: unknown) {

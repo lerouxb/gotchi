@@ -622,7 +622,7 @@ function create() {
         );
       } else
         say("Lantern room", [
-          "The lamp needs both/prism and oil./Down to descend./B opens your chart.",
+          "The lamp needs both/prism and oil./Down to descend./X opens your chart.",
         ]);
       return;
     }
@@ -706,7 +706,7 @@ function create() {
           else {
             enter(true, 9, 9, 0);
             say("Sea caves", [
-              "Set pressure to 5./Stand on a black/plate and press A./B charts your path.",
+              "Set pressure to 5./Stand on a black/plate and press Z./X charts your path.",
             ]);
           }
           break;
@@ -754,7 +754,7 @@ function create() {
           ]);
           break;
         default:
-          hint("B Chart and log");
+          hint("X Chart and log");
           return;
       }
     commit(api);
@@ -829,7 +829,7 @@ function create() {
         hint(
           labels[ch]
             ? i === 0
-              ? "A " + labels[ch]
+              ? "Z " + labels[ch]
               : "Turn around"
             : ch === "~"
               ? "Deep water"
@@ -851,7 +851,7 @@ function create() {
       s.x = x;
       s.z = z;
       if ("123".includes(ch))
-        hint("A " + labels[ch] + " +" + (1 << (Number(ch) - 1)));
+        hint("Z " + labels[ch] + " +" + (1 << (Number(ch) - 1)));
       api.sound({
         waveform: "noise",
         duration: ch === "=" ? 100 : 45,
@@ -877,8 +877,8 @@ function create() {
           else
             say("Gull Rock", [
               "The keeper is gone./Light the tower to/guide the boats/back through fog.",
-              "Start at the boat/shed west of the/pier. Look for its/door and press A.",
-              "Up/down to walk./Left/right to turn./A use. B chart./Progress autosaves.",
+              "Start at the boat/shed west of the/pier. Look for its/door and press Z.",
+              "Up/down to walk./Left/right to turn./Z use. X chart./Progress autosaves.",
             ]);
         }
         break;
@@ -1035,7 +1035,7 @@ function create() {
             );
       bar(104, 12, 0);
       center("+- " + labels[pin], 106, 1);
-      center("A Log   B Back", 119);
+      center("Z Log   X Back", 119);
       return;
     }
     if (mode === "log") {
@@ -1073,7 +1073,7 @@ function create() {
           ],
           24,
         );
-      center("+- Logs A Map B Back", 117);
+      center("+- Logs Z Map X Back", 117);
       return;
     }
     const lens = mode === "lens";
@@ -1108,7 +1108,7 @@ function create() {
         } else
           g.text(mode === "lock" ? String(n) : compass[n]!, x - 5, 53, c, 2);
       }
-      center(timer ? notice : lens ? "A turns pair" : "Up/down change", 85);
+      center(timer ? notice : lens ? "Z turns pair" : "Up/down change", 85);
       center(
         lens
           ? "< > Pick a ring"
@@ -1117,7 +1117,7 @@ function create() {
             : "< > Select",
         99,
       );
-      center(lens ? "B Leave" : "A Try   B Leave", 116);
+      center(lens ? "X Leave" : "Z Try   X Leave", 116);
       return;
     }
     const c = camera(),
@@ -1138,8 +1138,8 @@ function create() {
       bar(0, 20);
       center("Lighthouse", 3, 0, 2);
       bar(104, 24);
-      center(saved ? "A Resume" : "A Land", 107);
-      center(saved ? "B New voyage" : "Gull Rock", 118);
+      center(saved ? "Z Resume" : "Z Land", 107);
+      center(saved ? "X New voyage" : "Gull Rock", 118);
       return;
     }
     if (mode === "end") {
@@ -1152,7 +1152,7 @@ function create() {
       g.owner(4, 100, 2, 0);
       g.pet(98, 105 + Number(t % 32 < 10), 2, 0);
       center("Logs " + count() + "/3", 102);
-      center("A Finish", 116);
+      center("Z Finish", 116);
       return;
     }
     if (mode === "story" || mode === "reset") {
@@ -1160,7 +1160,7 @@ function create() {
       bar(58, 13, 0);
       center(mode === "reset" ? "New voyage?" : heading, 61, 1);
       if (mode === "reset")
-        lines(["Replace this save?", "A Replace", "B Cancel"], 79);
+        lines(["Replace this save?", "Z Replace", "X Cancel"], 79);
       else {
         lines(pages[0]!.split("/"), 74);
         g.text(">", 121, 117, 0);
@@ -1181,16 +1181,16 @@ function create() {
               : "Gull Rock",
       2,
     );
-    g.text("B Map", 95, 2, 0);
+    g.text("X Map", 95, 2, 0);
     bar(114, 14);
     const interaction = s.view
       ? s.oil && s.prism
-        ? "A Light beacon"
-        : "A Check / Down exit"
+        ? "Z Light beacon"
+        : "Z Check / Down exit"
       : "123".includes(at())
-        ? "A " + labels[at()]
+        ? "Z " + labels[at()]
         : labels[ahead()]
-          ? "A " + labels[ahead()]
+          ? "Z " + labels[ahead()]
           : "Up walk  < > turn";
     center(failed ? "Save failed" : timer ? notice : interaction, 117);
   }
@@ -1208,10 +1208,10 @@ function create() {
         "Up/down walk.",
         "Left/right turn.",
         "Face a landmark",
-        "and tap A to use.",
-        "B chart. Up/down",
+        "and tap Z to use.",
+        "X chart. Up/down",
         "cycles destinations.",
-        "A opens your log.",
+        "Z opens your log.",
         "No timer. Autosave.",
       ]),
       page("Chart", [
@@ -1251,7 +1251,7 @@ const cart: Cart = {
   meta: {
     id: "lighthouse",
     title: "Lighthouse",
-    author: "ai-steered",
+    author: "ai-raw",
     version: 1,
   },
   create,

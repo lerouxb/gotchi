@@ -494,7 +494,7 @@ function create() {
         if (playing) {
           if (a.pressed) {
             stop(api);
-            info("A Edit   B Menu");
+            info("Z Edit   X Menu");
             return;
           }
           if (dx) {
@@ -655,7 +655,7 @@ function create() {
         g.text(v, 20, y, c);
         g.text(songs[i]!.bpm + "", 105, y, c);
       });
-      footer("A Play    B Edit");
+      footer("Z Play    X Edit");
       return;
     }
     if (mode === "reset") {
@@ -663,7 +663,7 @@ function create() {
       center(titles[slot]!, 41);
       center(slot < 3 ? "Restore original?" : "Clear all bars?", 61);
       center("Edits will be lost.", 78);
-      footer("A Reset   B Cancel");
+      footer("Z Reset   X Cancel");
       return;
     }
     if (mode === "tools") {
@@ -691,7 +691,7 @@ function create() {
       g.rect(125, 22, 2, 90, 0);
       g.rect(124, 22 + 8 * tool, 4, 10, 0, true);
       footer(
-        tool >= 1 && tool <= 6 ? "< > Change  B Back" : "A Pick    B Back",
+        tool >= 1 && tool <= 6 ? "< > Change  X Back" : "Z Pick    X Back",
       );
       return;
     }
@@ -704,7 +704,7 @@ function create() {
         center("< " + effects[draft.fx] + " >", 78);
         center("Left/right effect", 94);
       } else center("Arrows to listen", 84);
-      footer("A Set   B Erase");
+      footer("Z Set   X Erase");
       return;
     }
     g.text(playing ? (mono ? "1" : ">") : "*", 2, 3, 0);
@@ -744,15 +744,15 @@ function create() {
     footer(
       playing
         ? muted
-          ? "Muted   A Stop"
+          ? "Muted   Z Stop"
           : Math.floor(virtual / 4) % 2
             ? loop
               ? "Loop on   Down Mono"
               : mono
                 ? "Up Loop   Down Mix"
                 : "Up Loop   Down Mono"
-            : "A Stop    B Songs"
-        : "A Edit     B Menu",
+            : "Z Stop    X Songs"
+        : "Z Edit     X Menu",
     );
   }
   function page(label: string, lines: string[]) {
@@ -767,11 +767,11 @@ function create() {
     menuPages: [
       page("How to", [
         "Pick a song.",
-        "A play or stop.",
-        "B list while playing",
+        "Z play or stop.",
+        "X list while playing",
         "In grid: arrows pick",
-        "a note. A edits it.",
-        "B opens controls.",
+        "a note. Z edits it.",
+        "X opens controls.",
         "While playing: L/R",
         "skip bars. Up loops.",
         "Down: mono or mix.",
@@ -779,8 +779,8 @@ function create() {
       page("Notes", [
         "Up/down pitch.",
         "Left/right effect.",
-        "A set and advance.",
-        "B erase the note.",
+        "Z set and advance.",
+        "X erase the note.",
         "Dot marks an effect.",
         "Sharp notes use +.",
         "16 rows per bar.",
@@ -788,7 +788,7 @@ function create() {
         "Edits autosave.",
       ]),
       page("Mix", [
-        "B in grid: controls.",
+        "X in grid: controls.",
         "Select a column to",
         "adjust its level.",
         "Zero mutes a voice.",
@@ -806,7 +806,7 @@ function create() {
   };
 }
 const cart: Cart = {
-  meta: { id: "tracker", title: "Tracker", author: "ai-steered", version: 1 },
+  meta: { id: "tracker", title: "Tracker", author: "ai-raw", version: 1 },
   create,
 };
 export default cart;

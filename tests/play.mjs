@@ -9,6 +9,7 @@ export function play(cart, rand = () => 0.5, bestScore = 0) {
     previous = "";
   const api = {
     rand,
+    openGameMenu: noop,
     bestScore,
     beep: noop,
     sound: noop,
@@ -37,8 +38,8 @@ export function play(cart, rand = () => 0.5, bestScore = 0) {
     for (let i = 0; i < n; i++) {
       assert.equal(final, undefined, "input delivered after round end");
       api.input = Object.fromEntries(
-        ["up", "down", "left", "right", "a", "b"].map((key, j) => {
-          const button = "UDLRAB"[j];
+        ["up", "down", "left", "right", "a", "b", "gameMenu"].map((key, j) => {
+          const button = "UDLRABQ"[j];
           const held = keys.includes(button);
           return [key, { held, pressed: held && !previous.includes(button) }];
         }),

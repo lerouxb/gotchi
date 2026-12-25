@@ -8,11 +8,17 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 ## Games
 
-The [game library](src/carts) includes 15 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+The [game library](src/carts) includes 18 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+
+**Blackwood** is a forest deck-builder starring your pet. Use left/right to pick a card, **Z** to spend Sap and play it, **X** to end your turn and **Q** to browse the deck. Match your block to the incoming damage shown under FOE to stop Web and Drain. At camp, draft a card or rest for 8 HP.
+
+**Hexwheel** is a five-room slot roguelite. Press **Z** to spin. Select a reel with left/right and tap **X** to hold it. Press **Z** to respin the others or **Down** to strike now. Open **Q** to check symbols and relics.
+
+**Iron Orchard** (Orchard in the library) puts you in a tank across three fields. Use the arrows to drive, **Z** to fire, and hold **X** to lock your aim while moving. Press **Q** for radar, then **Z** for options. Bank shots off angled steel for double points.
 
 **Briar Vale** is a scrolling adventure starring your chosen pet. Find three fireflies and bring them back to the bell. Move with the arrows, swing your sword with **Z**, and hold **X** to run. Open **Q → Map** to find your way.
 
-![Night Run, Dice Vale, Prism, Beat Club, Moon Links and Ink Bay](output/games.png)
+![Night Run, Dice Duel, Prism, Beat Club, Moon Links and Ink Bay](output/games.png)
 
 Built with **TypeScript, Canvas and Vite**. Each game uses the same [cartridge API](src/types.ts) for drawing, input, sound and local saves. The simulator also lets you preview the proposed 23 mm screen at physical size.
 
@@ -33,6 +39,6 @@ pnpm install
 pnpm dev
 ```
 
-Open [localhost:5173](http://localhost:5173/). Use the **arrow keys** to browse and **Z** to launch a game. **Z / X** act as A / B, **Q** opens the game menu and **Enter** opens Home.
+Open [localhost:5173](http://localhost:5173/). Use the **arrow keys** to browse and **Z** to launch a game. **Z** selects, **X** goes back, and **Q** usually opens the game menu. **Enter** opens Home.
 
 Run `pnpm test` for the automated checks or `pnpm build` for a production build.

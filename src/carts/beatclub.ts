@@ -58,7 +58,7 @@ const cart: Cart = {
   meta: {
     id: "beatclub",
     title: "Beat Club",
-    author: "ai-steered",
+    author: "ai-raw",
     version: 1,
   },
   create() {
@@ -82,10 +82,10 @@ const cart: Cart = {
         {
           label: "HOW TO",
           draw(g) {
-            g.text("PLAY A B", 14, 6, 1, 2);
+            g.text("PLAY Z X", 14, 6, 1, 2);
             g.text("AS NOTES CROSS THE", 6, 32);
-            g.text("LEFT RING. B ON TOP", 6, 46);
-            g.text("AND A BELOW.", 6, 60);
+            g.text("LEFT RING. X ON TOP", 6, 46);
+            g.text("AND Z BELOW.", 6, 60);
             g.text("HIT NEAR THE CENTRE", 6, 80);
             g.text("TO BUILD A CHAIN.", 6, 94);
           },
@@ -180,9 +180,9 @@ const cart: Cart = {
         if (ready) {
           const label = done ? "SHOW OVER" : name;
           g.text(label, 65 - label.length * 6, 70, 1, 2);
-          g.text(done ? "BEST CHAIN " + best : "B HIGH    A LOW", 18, 92);
+          g.text(done ? "BEST CHAIN " + best : "X HIGH    Z LOW", 18, 92);
           g.rect(10, 105, 108, 20, 1, true);
-          g.text(done ? "A FINISH" : "A START", done ? 17 : 23, 108, 0, 2);
+          g.text(done ? "Z FINISH" : "Z START", done ? 17 : 23, 108, 0, 2);
           return;
         }
         if (flash) g.text(word, 44, 67);
@@ -202,7 +202,7 @@ const cart: Cart = {
           ["B", 87],
           ["A", 113],
         ] as const) {
-          g.text(key, 2, y - 7, 1, 2);
+          g.text(key === "A" ? "Z" : "X", 2, y - 7, 1, 2);
           g.line(16, y, 127, y);
           g.circle(31, y, 10, 0, true);
           g.circle(31, y, 10);
@@ -214,7 +214,7 @@ const cart: Cart = {
           if (chart[i] === ".") continue;
           const y = chart[i] === "B" ? 87 : 113;
           g.circle(x, y, 7, 1, true);
-          g.text(chart[i]!, x - 2, y - 3, 0);
+          g.text(chart[i] === "A" ? "Z" : "X", x - 2, y - 3, 0);
         }
       },
     };

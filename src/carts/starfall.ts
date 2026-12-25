@@ -12,7 +12,7 @@ function rock(g: GfxAPI, x: number, y: number) {
 }
 
 const cart: Cart = {
-  meta: { id: "starfall", title: "Starfall", author: "ai-steered", version: 1 },
+  meta: { id: "starfall", title: "Starfall", author: "ai-raw", version: 1 },
   create() {
     let x = 64,
       tick = 0,
@@ -118,7 +118,7 @@ const cart: Cart = {
           rock(g, 76, 91);
           g.text("DODGE", 87, 88);
           g.rect(12, 104, 104, 21, 1, true);
-          g.text("A START", 23, 108, 0, 2);
+          g.text("Z START", 23, 108, 0, 2);
           return;
         }
         g.text(String(score).padStart(2, "0"), 3, 3, 1, 2);

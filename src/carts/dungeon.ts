@@ -300,7 +300,7 @@ function create() {
             break;
           case "flask":
             flasks++;
-            note("Flask +1   B bag");
+            note("Flask +1   X bag");
             break;
           case "key":
             key = true;
@@ -471,14 +471,14 @@ function create() {
         g.text("< Delve " + String(number).padStart(2, "0") + " >", 29, 80, 0);
         center(timer ? text : unlocked ? "Up/down " + kits[kit] : "Scout", 94);
         fill(11, 106, 106, 20, 0);
-        center("A Start", 109, 1, 2);
+        center("Z Start", 109, 1, 2);
       } else {
         center(mode === "won" ? "Crowned" : "Fallen", 78, 0, 2);
         center("F" + depth + "  Score " + score, 97);
         center(
           unlocked < 2 && score >= thresholds[unlocked + 1]!
-            ? "Kit unlocked! A"
-            : "A Finish",
+            ? "Kit unlocked! Z"
+            : "Z Finish",
           114,
         );
       }
@@ -519,7 +519,7 @@ function create() {
         96,
       );
       fill(0, 109, 128, 19, 0);
-      center(hp < max && flasks ? "A Heal +8   B Back" : "B Back", 115, 1);
+      center(hp < max && flasks ? "Z Heal +8   X Back" : "X Back", 115, 1);
       return;
     }
     if (mode === "loot") {
@@ -531,7 +531,7 @@ function create() {
         g.rect(4, y, 120, 23, 0, c === 1);
         g.text(i ? "Coat   +4 max HP" : "Claws  +1 attack", 14, y + 8, c);
       }
-      center("A Equip", 114);
+      center("Z Equip", 114);
       return;
     }
     const size = 14;
@@ -709,7 +709,7 @@ function create() {
     g.text("F" + depth, 3, 3, 0);
     g.text("HP " + hp + "/" + max, 23, 3, 0);
     if (key) g.text("K", 77, 3, 0);
-    if (cool) g.text("A" + cool, 89, 3, 0);
+    if (cool) g.text("Z" + cool, 89, 3, 0);
     g.text("+" + flasks, 110, 3, 0);
     fill(0, 114, 128, 14);
     const king = level.foes.find(
@@ -720,7 +720,7 @@ function create() {
       fill(2, 112, Math.ceil((124 * king.hp) / king.max), 1, 0);
     }
     center(
-      timer ? text : cool ? "A Wait " + cool + "   B Map" : "A Pulse    B Map",
+      timer ? text : cool ? "Z Wait " + cool + "   X Map" : "Z Pulse    X Map",
       117,
     );
   }
@@ -734,10 +734,10 @@ function create() {
             "Walk into enemies",
             "to hit them. They",
             "move when you do.",
-            "A pulse stuns nearby",
+            "Z stuns nearby",
             "foes. Four turns to",
-            "recharge. A waits.",
-            "B map and healing.",
+            "recharge. Z waits.",
+            "X map and healing.",
             "Move off a warning!",
           ].forEach((s, i) => g.text(s, 4, 5 + i * 13));
         },
@@ -785,7 +785,7 @@ const cart: Cart = {
   meta: {
     id: "pocket-dungeon",
     title: "Dungeon",
-    author: "ai-steered",
+    author: "ai-raw",
     version: 1,
   },
   create,

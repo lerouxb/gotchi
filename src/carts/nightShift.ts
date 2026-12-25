@@ -274,7 +274,7 @@ const cart: Cart = {
   meta: {
     id: "night-shift",
     title: "NightShift",
-    author: "ai-steered",
+    author: "ai-raw",
     version: 1,
   },
   create() {
@@ -482,7 +482,7 @@ const cart: Cart = {
           say(
             "Lift plate",
             [
-              "Platform access./Set clock to ACTUAL/arrival of the last/train. B to leave.",
+              "Platform access./Set clock to ACTUAL/arrival of the last/train. X to leave.",
             ],
             () => {
               mode = "clock";
@@ -510,7 +510,7 @@ const cart: Cart = {
           say(
             "Piano",
             [
-              "Watch five keys./Play them back with/left and right plus/A. B to leave.",
+              "Watch five keys./Play them back with/left and right plus/Z. X to leave.",
             ],
             () => {
               mode = "listen";
@@ -571,7 +571,7 @@ const cart: Cart = {
             say("First shift", [
               "Midnight. Your job/is to mind the desk/at the Tide Hotel/until dawn.",
               "A bell rings twice./Your pet growls at/the floor.",
-              "Up down: floors./Left right: look./A: inspect or talk./B: notebook.",
+              "Up down: floors./Left right: look./Z: inspect or talk./X: notebook.",
             ]);
           }
           break;
@@ -693,7 +693,7 @@ const cart: Cart = {
         exterior(g, t, mode === "end");
         if (mode === "title") {
           g.rect(88, 74, 40, 13, 1, true);
-          g.text("A Play", 90, 77, 0);
+          g.text("Z Play", 90, 77, 0);
         } else {
           g.rect(0, 61, 128, 67, 1, true);
           centre(
@@ -704,7 +704,7 @@ const cart: Cart = {
             66,
           );
           centre(g, ending, 82, 0, 2);
-          centre(g, "A  End shift", 110);
+          centre(g, "Z  End shift", 110);
         }
         return;
       }
@@ -736,7 +736,7 @@ const cart: Cart = {
           98,
           1,
         );
-        centre(g, "B Back", 115);
+        centre(g, "X Back", 115);
         return;
       }
       if (mode === "clock") {
@@ -760,7 +760,7 @@ const cart: Cart = {
         });
         g.text(":", 58, 57, 0, 2);
         centre(g, message || "Up/down change", 94);
-        centre(g, "A Set   B Back", 115);
+        centre(g, "Z Set   X Back", 115);
         return;
       }
       if (mode === "play" || mode === "listen") {
@@ -786,7 +786,7 @@ const cart: Cart = {
           g.circle(38 + j * 13, 94, 3, 0, j < played.length);
         centre(
           g,
-          mode === "play" ? "< > A Play  B Exit" : message || "Watch the keys",
+          mode === "play" ? "< > Z Play  X Exit" : message || "Watch the keys",
           111,
         );
         return;
@@ -804,7 +804,7 @@ const cart: Cart = {
           g.line(x - j, y + 6 - j, x + j, y + 6 - j, 0);
         g.rect(0, 97, 128, 16, 0, true);
         centre(g, "< " + objects[floor]![spot] + " >", 101, 1);
-        centre(g, "A Check    B Notes", 117);
+        centre(g, "Z Check    X Notes", 117);
         return;
       }
       centre(g, rooms[floor]!, 3);
@@ -813,7 +813,7 @@ const cart: Cart = {
       g.line(0, 59, 127, 59, 0);
       g.text(speaker, 4, 62, 0);
       if (mode === "choice") {
-        g.text("B Back", 89, 62, 0);
+        g.text("X Back", 89, 62, 0);
         choices.forEach(([s], i) => {
           const y = 75 + i * 17;
           if (i === selection) g.rect(2, y - 2, 124, 14, 1, true);
@@ -825,7 +825,7 @@ const cart: Cart = {
           );
         });
       } else {
-        g.text(pages.length > 1 ? "A Next" : "A OK", 89, 62, 0);
+        g.text(pages.length > 1 ? "Z Next" : "Z OK", 89, 62, 0);
         pages[0]!.split("/").forEach((line, i) => g.text(line, 4, 76 + i * 12));
       }
     }
@@ -838,8 +838,8 @@ const cart: Cart = {
             [
               "Up/down floors",
               "Left/right look",
-              "A inspect or talk",
-              "B notes or back",
+              "Z inspect or talk",
+              "X notes or back",
               "Find the source of",
               "the bell below.",
             ].forEach((s, i) => g.text(s, 6, 30 + i * 13));

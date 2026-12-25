@@ -150,7 +150,7 @@ function office(g: GfxAPI, x: number, y: number, open: boolean) {
 }
 
 const windpost: Cart = {
-  meta: { id: "windpost", title: "Windpost", author: "ai-steered", version: 1 },
+  meta: { id: "windpost", title: "Windpost", author: "ai-raw", version: 1 },
   create() {
     let level = 0,
       tick = 0,
@@ -205,9 +205,9 @@ const windpost: Cart = {
         {
           label: "HOW TO",
           draw(g) {
-            g.text("A JUMP", 5, 4, 1, 2);
-            g.text("B GLIDE", 5, 24, 1, 2);
-            g.text("HOLD B IN THE AIR", 5, 45);
+            g.text("Z JUMP", 5, 4, 1, 2);
+            g.text("X GLIDE", 5, 24, 1, 2);
+            g.text("HOLD X IN THE AIR", 5, 45);
             envelope(g, 12, 64);
             g.text("GET ALL 3", 25, 60);
             bug(g, 12, 88, 0);
@@ -418,7 +418,7 @@ const windpost: Cart = {
         if (tick < 80 && x < 48 && level === 0 && grace) {
           g.rect(5, 47, 104, 28, 0, true);
           g.rect(5, 47, 104, 28);
-          g.text("A JUMP   B GLIDE", 10, 52);
+          g.text("Z JUMP   X GLIDE", 10, 52);
           g.text("GET 3 LETTERS  >", 10, 63);
         }
         if (miss) {

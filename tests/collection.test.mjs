@@ -4,7 +4,7 @@ import { play } from "./play.mjs";
 import nightRun from "../src/carts/nightRun.ts";
 import prism from "../src/carts/prism.ts";
 import beatclub from "../src/carts/beatclub.ts";
-import dicevale from "../src/carts/dicevale.ts";
+import diceduel from "../src/carts/diceduel.ts";
 import moonlinks from "../src/carts/moonlinks.ts";
 import inkbay from "../src/carts/inkbay.ts";
 
@@ -100,9 +100,9 @@ test("Beat Club accepts a perfect performance through the encore", () => {
   assert.equal(g.final, expected);
 });
 
-test("Dice Vale can clear all three foes using the console seed and attack upgrades", () => {
+test("Dice Duel can clear all three foes using the console seed and attack upgrades", () => {
   let seed = 1;
-  const g = play(dicevale, () => {
+  const g = play(diceduel, () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   });

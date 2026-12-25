@@ -313,7 +313,7 @@ function hero(
 }
 
 const cart: Cart = {
-  meta: { id: "briar", title: "BRIAR VALE", version: 1, author: "ai-steered" },
+  meta: { id: "briar", title: "BRIAR VALE", version: 1, author: "ai-raw" },
   create() {
     const world = valley.map((row) => [...row]);
     const at = (i: number, j: number) => world[j]?.[i] ?? "#";
@@ -405,8 +405,8 @@ const cart: Cart = {
               "* FIND 3 FIREFLIES",
               "O YOU    BOX BELL",
               "RETURN TO THE BELL",
-              "A CUT VINES + FOES",
-              "B HOLD TO RUN",
+              "Z CUT VINES + FOES",
+              "X HOLD TO RUN",
             ].forEach((line, i) => g.text(line, 7, 5 + i * 18));
           },
         },
@@ -628,7 +628,7 @@ const cart: Cart = {
           0,
         );
         g.text(3 - bugs.length + "/3", 108, 2, 0);
-        if (!t) banner(g, "FIND 3 FIREFLIES", "A SLASH   B RUN");
+        if (!t) banner(g, "FIND 3 FIREFLIES", "Z SLASH   X RUN");
         else if (win) banner(g, "THE BELL SINGS!", "VALE RESTORED");
       },
     };

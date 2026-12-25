@@ -119,7 +119,7 @@ const cart: Cart = {
     id: "moonlinks",
     title: "Moon Links",
     version: 1,
-    author: "ai-steered",
+    author: "ai-raw",
   },
   create() {
     let level = 0,
@@ -160,9 +160,9 @@ const cart: Cart = {
             g.text("MOON GOLF", 10, 4, 1, 2);
             g.text("UP DOWN  AIM", 5, 26);
             g.text("LEFT RIGHT  FACE", 5, 39);
-            g.text("HOLD A FOR POWER", 5, 54);
+            g.text("HOLD Z FOR POWER", 5, 54);
             g.text("RELEASE TO SWING", 5, 68);
-            g.text("B LOW PUTT", 5, 84);
+            g.text("X LOW PUTT", 5, 84);
             g.text("6 HOLES  8 SHOTS EACH", 1, 101);
           },
         },
@@ -380,7 +380,7 @@ const cart: Cart = {
           g.text(
             splash
               ? "SPLASH!"
-              : (angle === 0 ? "PUTT" : "AIM " + angle) + "   HOLD A",
+              : (angle === 0 ? "PUTT" : "AIM " + angle) + "   HOLD Z",
             5,
             118,
             0,

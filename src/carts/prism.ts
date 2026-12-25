@@ -85,7 +85,7 @@ function crystal(g: GfxAPI, x: number, y: number, lit: boolean) {
   if (lit) g.line(x - 2, y, x, y - 3);
 }
 const cart: Cart = {
-  meta: { id: "prism", title: "Prism", author: "ai-steered", version: 1 },
+  meta: { id: "prism", title: "Prism", author: "ai-raw", version: 1 },
   create() {
     let level = 0,
       board = boards[0]!,
@@ -108,8 +108,8 @@ const cart: Cart = {
             g.text("LIGHT ALL", 10, 6, 1, 2);
             g.text("ROUTE ONE BEAM", 5, 30);
             g.text("THROUGH EVERY GEM.", 5, 43);
-            g.text("A TURN", 5, 60, 1, 2);
-            g.text("B UNDO", 5, 79, 1, 2);
+            g.text("Z TURN", 5, 60, 1, 2);
+            g.text("X UNDO", 5, 79, 1, 2);
             g.text("NO TIME LIMIT", 5, 101);
           },
         },
@@ -210,14 +210,14 @@ const cart: Cart = {
               crystal(g, 20 + i * 22, y, true);
             }
             g.text("LIGHT EVERY GEM", 19, 66, 0);
-            g.text("A TURN    B UNDO", 16, 83, 0);
+            g.text("Z TURN    X UNDO", 16, 83, 0);
           } else {
             g.text("TURN A MIRROR AND", 9, 36, 0);
             g.text("ITS NEIGHBOURS", 9, 50, 0);
             g.text("TURN TOO.", 9, 64, 0);
             g.text("DOTS SHOW THE LINK", 9, 85, 0);
           }
-          g.text("A START", 23, 105, 0, 2);
+          g.text("Z START", 23, 105, 0, 2);
           return;
         }
         g.text(level + 1 + "/8", 4, 3, 0);
@@ -267,7 +267,7 @@ const cart: Cart = {
           g.rect(px(pos) - 6, py(pos) - 6, 13, 13, 0);
           if (t % 24 < 14) g.rect(px(pos) - 7, py(pos) - 7, 15, 15, 0);
           g.text(
-            board.linked ? "LINKED A FLIP B UNDO" : "A FLIP   B UNDO",
+            board.linked ? "LINKED Z FLIP X UNDO" : "Z FLIP   X UNDO",
             board.linked ? 4 : 18,
             118,
             0,
@@ -275,7 +275,7 @@ const cart: Cart = {
         } else {
           g.rect(0, 113, 128, 15, 0, true);
           g.text(
-            "+" + clear + "   A " + (level === 7 ? "FINISH" : "NEXT"),
+            "+" + clear + "   Z " + (level === 7 ? "FINISH" : "NEXT"),
             12,
             117,
           );

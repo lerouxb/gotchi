@@ -58,7 +58,7 @@ function seascape(g: GfxAPI, t: number) {
   }
 }
 const cart: Cart = {
-  meta: { id: "inkbay", title: "Ink Bay", author: "ai-steered", version: 1 },
+  meta: { id: "inkbay", title: "Ink Bay", author: "ai-raw", version: 1 },
   create() {
     let t = 0,
       x = 57,
@@ -90,9 +90,9 @@ const cart: Cart = {
             g.text("GO FISH", 20, 4, 1, 2);
             g.text("D-PAD MOVES THE LURE", 3, 26);
             g.text("TOUCH A FISH TO HOOK", 3, 40);
-            g.text("HOLD A TO REEL IN.", 3, 57);
+            g.text("HOLD Z TO REEL IN.", 3, 57);
             g.text("LET GO WHEN IT PULLS", 3, 71);
-            g.text("B CUTS THE LINE.", 3, 86);
+            g.text("X CUTS THE LINE.", 3, 86);
             g.text("LAND ALL 4 FOR BONUS", 3, 101);
           },
         },
@@ -231,7 +231,7 @@ const cart: Cart = {
         g.text("FISH " + count, 33, 2);
         g.rect(0, 115, 128, 13, 1, true);
         if (hooked) {
-          g.text(fight % 45 >= 28 ? "LET GO" : "HOLD A", 3, 118, 0);
+          g.text(fight % 45 >= 28 ? "LET GO" : "HOLD Z", 3, 118, 0);
           g.rect(44, 117, 81, 9, 0);
           g.rect(46, 119, Math.floor(tension * 0.77), 5, 0, true);
           g.line(107, 116, 107, 126, 0);

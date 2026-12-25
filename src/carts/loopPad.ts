@@ -476,13 +476,13 @@ function create() {
       center(names[slot]!, 40);
       center(slot < 3 ? "Reload demo loop?" : "Clear all layers?", 63);
       center("Edits will be lost.", 83);
-      footer("A Yes   B Cancel");
+      footer("Z Yes   X Cancel");
       return;
     }
     if (mode === "mix" || mode === "loops") {
       const mixer = mode === "mix";
       center(mixer ? "Mix" : "Loops", 3, 1, 2);
-      center(mixer ? voices[ch] + " / " + names[slot] : "A Pick   B Back", 22);
+      center(mixer ? voices[ch] + " / " + names[slot] : "Z Pick   X Back", 22);
       const items = mixer
         ? [
             "Tempo       " + p.bpm,
@@ -504,8 +504,8 @@ function create() {
       footer(
         mixer
           ? choice === 5
-            ? "A Reset   B Back"
-            : "< > Change  B Back"
+            ? "Z Reset   X Back"
+            : "< > Change  X Back"
           : "3 demos  3 sketches",
       );
       return;
@@ -579,7 +579,7 @@ function create() {
     }
     if (options) {
       center("Up Mix   Down Loops", 102);
-      footer(latched ? "< > Layer   A Done" : "< > Change layer");
+      footer(latched ? "< > Layer   Z Done" : "< > Change layer");
     } else if (editing) {
       center(
         label(ch, selected.pitch) +
@@ -587,7 +587,7 @@ function create() {
           (ch === 3 ? rhythms : shapes)[selected.shape],
         101,
       );
-      footer(latched ? "+- Tune <> FX A Done" : "Up/Dn Tune  < > FX");
+      footer(latched ? "+- Tune <> FX Z Done" : "Up/Dn Tune  < > FX");
     } else {
       const tag =
         pos >= v.length
@@ -600,12 +600,12 @@ function create() {
       g.text(v.level ? tag : "Off", 101, 101);
       footer(
         playing && silent
-          ? "Muted   B Stop"
+          ? "Muted   X Stop"
           : Math.floor(time / 4) % 2
-            ? "Hold A/B and move"
+            ? "Hold Z/X and move"
             : playing
-              ? "A Note     B Stop"
-              : "A Note     B Play",
+              ? "Z Note     X Stop"
+              : "Z Note     X Play",
       );
     }
   }
@@ -622,16 +622,16 @@ function create() {
       page("How to", [
         "Each row is a beat.",
         "Move to any pad.",
-        "Tap A to add/cut.",
-        "Tap B to play/stop.",
-        "Hold A and move to",
-        "tune. Hold B for",
+        "Tap Z to add/cut.",
+        "Tap X to play/stop.",
+        "Hold Z and move to",
+        "tune. Hold X for",
         "layers and loops.",
         "Long press alone",
         "keeps controls open.",
       ]),
       page("Notes", [
-        "Hold A + up/down",
+        "Hold Z + up/down",
         "for pitch or drum.",
         "Left/right changes",
         "the note shape.",
@@ -642,10 +642,10 @@ function create() {
         "on this layer.",
       ]),
       page("Layers", [
-        "Hold B + left/right",
+        "Hold X + left/right",
         "to switch layers.",
-        "B + up opens mix.",
-        "B + down picks loop.",
+        "X + up opens mix.",
+        "X + down picks loop.",
         "Set different step",
         "counts to make the",
         "layers drift apart.",
@@ -659,7 +659,7 @@ function create() {
   };
 }
 const cart: Cart = {
-  meta: { id: "loop-pad", title: "Loop Pad", author: "ai-steered", version: 1 },
+  meta: { id: "loop-pad", title: "Loop Pad", author: "ai-raw", version: 1 },
   create,
 };
 export default cart;

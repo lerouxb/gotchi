@@ -12,6 +12,7 @@ export interface InputState {
   readonly right: ButtonState;
   readonly a: ButtonState;
   readonly b: ButtonState;
+  readonly gameMenu: ButtonState;
 }
 
 export type Sound = {
@@ -35,6 +36,7 @@ export type Sound = {
 export type Note = Sound | readonly [freqHz: number, durationMs: number];
 
 export interface CartAPI {
+  openGameMenu(): void; // Pause and show the standard options.
   readonly sequencer?: {
     readonly time: number | null; // Audio clock in seconds, null when unavailable.
     readonly generation: number; // Changes when the host silences playback.
@@ -96,6 +98,8 @@ export interface Cart {
 }
 
 export interface CartInstance {
+  /** Receive Game as a third button instead of automatically pausing. */
+  readonly handlesGameButton?: boolean;
   /** Up to three read-only pages. Labels fit ten characters. */
   readonly menuPages?: readonly { label: string; draw(gfx: GfxAPI): void }[];
   init(api: CartAPI): void;

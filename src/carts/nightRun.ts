@@ -66,7 +66,7 @@ const cart: Cart = {
   meta: {
     id: "night-run",
     title: "Night Run",
-    author: "ai-steered",
+    author: "ai-raw",
     version: 1,
   },
   create() {
@@ -91,8 +91,8 @@ const cart: Cart = {
           draw(g) {
             g.text("PASS CARS", 9, 4, 1, 2);
             g.text("LEFT RIGHT TO STEER", 5, 26);
-            g.text("A BOOST", 5, 43, 1, 2);
-            g.text("B BRAKE", 5, 64, 1, 2);
+            g.text("Z BOOST", 5, 43, 1, 2);
+            g.text("X BRAKE", 5, 64, 1, 2);
             g.text("TAKE LIGHTNING CELLS", 4, 87);
             g.text("GO FAR IN 60 SECONDS", 4, 101);
           },
@@ -269,7 +269,7 @@ const cart: Cart = {
           g.rect(8, 53, 112, 29, 0);
           g.text(finish ? "FINISH" : "NIGHT RUN", finish ? 29 : 11, 56, 0, 2);
           g.text(
-            finish ? passed + " OVERTAKES" : "A BOOST  B BRAKE",
+            finish ? passed + " OVERTAKES" : "Z BOOST  X BRAKE",
             finish ? 28 : 17,
             73,
             0,

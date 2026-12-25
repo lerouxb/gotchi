@@ -89,7 +89,7 @@ function orbitPoint(u: number): Point {
 }
 
 const cart: Cart = {
-  meta: { id: "pinball", title: "Pinball", version: 1, author: "ai-steered" },
+  meta: { id: "pinball", title: "Pinball", version: 1, author: "ai-raw" },
   create() {
     let score = 0,
       turn = 1,
@@ -487,8 +487,8 @@ const cart: Cart = {
         g.rect(12, y - 25, 93, 49, 0);
         g.text("Pinball", 17, y - 20, 0, 2);
         if (!charging) {
-          g.text("Hold A to pull", 17, y - 2, 0);
-          g.text("Left + A flip", 20, y + 11, 0);
+          g.text("Hold Z to pull", 17, y - 2, 0);
+          g.text("Left + Z flip", 20, y + 11, 0);
         } else {
           g.rect(18, y - 1, 80, 10, 0);
           g.rect(20, y + 1, Math.round((power * 76) / 30), 6, 0, true);
@@ -520,10 +520,10 @@ const cart: Cart = {
           draw(g) {
             g.text("Pinball", 23, 5, 1, 2);
             [
-              "Hold A then release",
+              "Hold Z then release",
               "to launch.",
-              "Left or B flips L.",
-              "Right or A flips R.",
+              "Left or X flips L.",
+              "Right or Z flips R.",
               "Up nudges the ball.",
               "Three balls per run.",
             ].forEach((s, i) => g.text(s, 4, 29 + i * 13));

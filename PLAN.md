@@ -22,7 +22,7 @@ Use strict TypeScript compiled to JavaScript with Vite, Canvas and browser APIs.
 
 - Model a 1.28-inch Sharp Memory LCD, 128 × 128 pixels. Use a 16,384-byte `Uint8Array` with values 0 (light) and 1 (dark). A packed hardware framebuffer would occupy 2,048 bytes.
 - Only the host converts bits to `ImageData` and calls `putImageData`. Use a reflective palette (#D8DFD0 and #1A1C19), pixelated scaling and an optional inverted preview. Carts draw through `GfxAPI` only.
-- Put the screen in the upper lid, with the circular D-pad, B above A and smaller recessed Game menu (three lines) and Home (house) buttons between them on the lower face. Make it feel like a small toy from the first playable build. Keep experiment controls in a collapsible drawer outside it.
+- Put the screen in the upper lid, with the circular D-pad, X above Z and smaller recessed Q and Home (house) buttons between them on the lower face. Make it feel like a small toy from the first playable build. Keep experiment controls in a collapsible drawer outside it.
 - Offer 4× development zoom (512 × 512) and a calibrated physical preview (~23 × 23 mm). Provide a ruler and scale slider, persist calibration and check it after browser zoom changes. Record the preview used for each test. Check thumb reach separately with a life-size mock-up.
 
 ### Controls
@@ -30,9 +30,9 @@ Use strict TypeScript compiled to JavaScript with Vite, Canvas and browser APIs.
 | Physical input | Keyboard | Owner and convention |
 |---|---|---|
 | D-pad | Arrows / WASD | Cart movement or navigation |
-| A | Z / K | Cart primary action |
-| B | X / J | Cart secondary action |
-| Upper recessed key, Game menu | Q | Pause, restart or read cart-specific pages |
+| Z | Z / K | Cart primary action |
+| X | X / J | Cart secondary action |
+| Upper recessed key, Q | Q | Cart-defined third button, defaults to pause and options |
 | Lower recessed key, Home | Enter / Escape | Pause and open the device menu |
 
 Button placement, symbols and key bindings are prototype defaults. Support simultaneous pointer and keyboard input. Track sources independently, release on pointer cancellation or lost capture, and clear input on blur. Ignore shortcuts while typing in the drawer.
@@ -74,6 +74,7 @@ export interface InputState {
   readonly right: ButtonState;
   readonly a: ButtonState;
   readonly b: ButtonState;
+  readonly gameMenu: ButtonState;
 }
 
 export type Sound = {
@@ -94,6 +95,7 @@ export type Sound = {
 export type Note = Sound | readonly [freqHz: number, durationMs: number];
 
 export interface CartAPI {
+  openGameMenu(): void; // Pause and show the standard options.
   readonly sequencer?: {
     readonly time: number | null; // Audio clock in seconds, null when unavailable.
     readonly generation: number; // Changes when the host silences playback.
@@ -138,6 +140,8 @@ export interface Cart {
 }
 
 export interface CartInstance {
+  /** Receive Game as a third button instead of automatically pausing. */
+  readonly handlesGameButton?: boolean;
   readonly menuPages?: readonly { label: string; draw(gfx: GfxAPI): void }[];
   init(api: CartAPI): void;
   update(api: CartAPI, dt: number): void;
@@ -164,13 +168,13 @@ api.play([[523, 80], [659, 80], [0, 30], { frequency: 784, duration: 180, decay:
 ```
 
 These are separate examples. Use a single `play` call for a jingle so later notes do not interrupt earlier ones.
-- The OS owns both menus, lid, settings and score storage. Carts can supply up to three read-only menu pages with labels of ten characters or fewer. Draw above y=114 so the OS can show B Back. On `gameOver`, freeze the final score once and offer retry or exit. No DOM, Canvas, network, wall clock, storage or external dependencies in carts.
+- The OS owns Home, lid, settings and score storage. Set `handlesGameButton: true` to receive Q through `api.input.gameMenu.pressed` and `.held` like Z and X. The cart decides whether to pause, open a map or inventory, or use it for gameplay. Call `api.openGameMenu()` to offer the standard options from there. Carts can supply up to three read-only menu pages with labels of ten characters or fewer. Draw above y=114 so the OS can show X Back. On `gameOver`, freeze the final score once and offer retry or exit. No DOM, Canvas, network, wall clock, storage or external dependencies in carts.
 
 ## 4. Player experience
 
 Draw the OS with the same graphics API and screen as the games. Start with one playable game and the system menu.
 
-- **Game menu** offers Resume, Restart and cart pages such as How To. **Home** offers Resume, Volume, Vibration, Characters and Library. Both pause immediately. Use D-pad to navigate, A to select and B to return. Consume menu input so it cannot trigger game actions. Lid closure takes precedence over every menu.
+- **Q** follows the cart’s controls. The fallback menu offers Resume, Restart and cart pages such as How To. **Home** offers Resume, Volume, Vibration, Characters and Library. Home and the fallback menu pause immediately. Use D-pad to navigate, Z to select and X to return. Consume menu input so it cannot trigger game actions. Lid closure takes precedence over every menu.
 - **Characters** in Home lets the player change either appearance at any time. Up/down selects the owner or pet. Left/right cycles looks and saves immediately. Keep story identity independent of appearance. Draw the owner with `gfx.owner` in dialogue.
 - **Companion** follows the player across games. Use `gfx.pet` for the controllable character when it fits. Puzzle games can show a portrait in a hint, dialogue or reaction after the round. Leave the board clear when space is tight. Changing pets must preserve hitboxes, scores and seeded outcomes.
 - **Daily** picks one game from the released pool with a deterministic challenge seed. Pin the date (UTC), cart ID, version and seed so adding games or changing registry order cannot alter an existing challenge. Use the same schedule for all testers. Identical input on the same challenge should reproduce the run.
@@ -293,28 +297,31 @@ Run `pnpm dev` for the prototype, `pnpm test` for display and cart checks and `p
 
 ### Exploratory games
 
-The prototype boots into a local library using `src/carts/index.ts`. Use the D-pad and A to launch a cart. Game menu → How To shows the controls. Home → Library leaves the current run. Best scores are saved per cart. These exploratory builds are outside the generation pilot.
+The prototype boots into a local library using `src/carts/index.ts`. Use the D-pad and Z to launch a cart. Q usually opens the game menu. Home → Library leaves the current run. Best scores are saved per cart. These exploratory builds are outside the generation pilot. Use `ai-raw` when the human picked a genre or concept. Reserve `ai-steered` for versions with hands-on human game design.
 
 | Cart | Controls and goal | What to test at size |
 | --- | --- | --- |
-| Loop Pad | Tap A to toggle a step and B to play. Hold A and move to tune. Hold B for layer switching, mixing and pattern selection. | Compare with Tracker at 23 mm. Can you distinguish the playback step from the cursor and make a beat with one thumb? |
-| Tracker | A plays a song or stops at the current row. B from the list opens the editor. In the grid A edits notes and B opens controls. While playing, Up loops a bar, Down toggles single-voice playback and B returns to songs. | Compare the three demos at different volumes. Can you follow the parts and hear the trade-offs of a single voice? |
-| The Lighthouse | Explore Gull Rock in first person. Up/down walks, left/right turns, A interacts and B opens the chart. Use the tide boots, lantern and rope to recover oil and a prism, then light the beacon. | Are the routes legible on a 128-pixel screen? Can you find the cave shortcut and use the tower to orient yourself? |
-| Little Kingdom | Grow an isometric island to 12 folk and 8 joy by the end of year four. A builds or inspects. B opens the council. Review the harvest and choose a policy before voting. | Are the active tile, neighbouring bonuses and winter shortages clear at physical size? |
-| Pocket Dungeon | Select a numbered delve with left/right and a kit with up/down. Walk into foes, A pulses or waits, B opens the map and bag. Take the crown on floor five. | Can you spot attack warnings, revisit missed items and win with different kits? |
-| Pinball | Hold and release A to launch. Left or B flips left, right or A flips right. Up nudges. Light the three planets for multiball, then shoot the left orbit to build the multiplier. | Can you track a fast return while the table scrolls and use both flippers comfortably? |
-| Night Shift | Investigate a bell beneath the Tide Hotel. Up/down changes floors, left/right selects a point of interest, A interacts and B opens the notebook or backs out of a choice. | Can you follow the guest accounts, solve both puzzles without sound and discover all three endings? |
-| Night Run | Steer, draft behind traffic and overtake. A boosts, B brakes. | Can you judge the bend and distinguish pickups from cars? |
-| Dice Vale | Pick a guard die with left/right. B rerolls it once. A attacks with the other two. Choose healing or strength between foes. | Can you predict the damage and spot doubles? |
-| Prism | Route light through every crystal on eight untimed boards. A flips a mirror, B undoes. Neighbours turn together from board four. | Can you see which mirrors will turn and plan several moves ahead? |
-| Beat Club | Tap B on the upper lane and A on the lower lane as notes cross the rings. Play three songs. | Can you keep a chain going with sound off? |
-| Moon Links | Aim with the D-pad. Hold and release A to swing. B toggles the putter. Sink each of six holes in eight shots or fewer. | Can you read the terrain, wind and power gauge? |
-| Ink Bay | Steer the lure into fish. Hold A to reel, release during a struggle, B cuts the line. Catch all four kinds for a bonus. | Can you see tension building and follow the lure across the light and dark water? |
-| Windpost | Move left/right, jump with A and hold B to glide. Collect three letters on each island and deliver them at the post office. Land on bugs and use springboards for height. | Can a player time the jump, release A and reach B comfortably? Are the next landing and mail visible? |
-| Bell Tide | Push crates onto rings, ring the bell with A to exchange water and planks, undo with B. Reach the door in six rooms and choose who calls the ferry. | Can a player distinguish open doors, water, targets and crates? Does the final choice make the owner and pet feel distinct? |
+| Blackwood | Left/right selects a card, Z plays it, X ends the turn and Q opens the deck. Draft or heal between fights. | Can you spot the Sap cost, predict incoming damage and use block before Ram? |
+| Hexwheel | Left/right picks a reel, X holds, Z spins, Down strikes. Q shows symbols and relics. | Can you compare incoming damage against block and decide whether to respin? |
+| Iron Orchard | Arrows drive, Z fires, hold X to lock aim. Q pauses on radar, Z opens options. | Can you spot incoming fire, bank shots off steel and distinguish tanks at size? |
+| Loop Pad | Tap Z to toggle a step and X to play. Hold Z and move to tune. Hold X for layer switching, mixing and pattern selection. | Compare with Tracker at 23 mm. Can you distinguish the playback step from the cursor and make a beat with one thumb? |
+| Tracker | Z plays a song or stops at the current row. X from the list opens the editor. In the grid Z edits notes and X opens controls. While playing, Up loops a bar, Down toggles single-voice playback and X returns to songs. | Compare the three demos at different volumes. Can you follow the parts and hear the trade-offs of a single voice? |
+| The Lighthouse | Explore Gull Rock in first person. Up/down walks, left/right turns, Z interacts and X opens the chart. Use the tide boots, lantern and rope to recover oil and a prism, then light the beacon. | Are the routes legible on a 128-pixel screen? Can you find the cave shortcut and use the tower to orient yourself? |
+| Little Kingdom | Grow an isometric island to 12 folk and 8 joy by the end of year four. Z builds or inspects. X opens the council. Review the harvest and choose a policy before voting. | Are the active tile, neighbouring bonuses and winter shortages clear at physical size? |
+| Pocket Dungeon | Select a numbered delve with left/right and a kit with up/down. Walk into foes, Z pulses or waits, X opens the map and bag. Take the crown on floor five. | Can you spot attack warnings, revisit missed items and win with different kits? |
+| Pinball | Hold and release Z to launch. Left or X flips left, right or Z flips right. Up nudges. Light the three planets for multiball, then shoot the left orbit to build the multiplier. | Can you track a fast return while the table scrolls and use both flippers comfortably? |
+| Night Shift | Investigate a bell beneath the Tide Hotel. Up/down changes floors, left/right selects a point of interest, Z interacts and X opens the notebook or backs out of a choice. | Can you follow the guest accounts, solve both puzzles without sound and discover all three endings? |
+| Night Run | Steer, draft behind traffic and overtake. Z boosts, X brakes. | Can you judge the bend and distinguish pickups from cars? |
+| Dice Duel | Pick a guard die with left/right. X rerolls it once. Z attacks with the other two. Choose healing or strength between foes. | Can you predict the damage and spot doubles? |
+| Prism | Route light through every crystal on eight untimed boards. Z flips a mirror, X undoes. Neighbours turn together from board four. | Can you see which mirrors will turn and plan several moves ahead? |
+| Beat Club | Tap X on the upper lane and Z on the lower lane as notes cross the rings. Play three songs. | Can you keep a chain going with sound off? |
+| Moon Links | Aim with the D-pad. Hold and release Z to swing. X toggles the putter. Sink each of six holes in eight shots or fewer. | Can you read the terrain, wind and power gauge? |
+| Ink Bay | Steer the lure into fish. Hold Z to reel, release during a struggle, X cuts the line. Catch all four kinds for a bonus. | Can you see tension building and follow the lure across the light and dark water? |
+| Windpost | Move left/right, jump with Z and hold X to glide. Collect three letters on each island and deliver them at the post office. Land on bugs and use springboards for height. | Can a player time the jump, release Z and reach X comfortably? Are the next landing and mail visible? |
+| Bell Tide | Push crates onto rings, ring the bell with Z to exchange water and planks, undo with X. Reach the door in six rooms and choose who calls the ferry. | Can a player distinguish open doors, water, targets and crates? Does the final choice make the owner and pet feel distinct? |
 | Starfall | Move left/right to collect stars and dodge rocks. | Compare the short score chase with the longer games. |
 
-Little Kingdom saves one island locally through the OS after construction, clearing and season votes. Restart returns to its title. Resume restores the island. B on the title offers a confirmed reset. At the end of year four, A banks the score and B continues without a deadline. Time passes only when you vote.
+Little Kingdom saves one island locally through the OS after construction, clearing and season votes. Restart returns to its title. Resume restores the island. X on the title offers a confirmed reset. At the end of year four, Z banks the score and X continues without a deadline. Time passes only when you vote.
 
 The Lighthouse autosaves one voyage locally, including facing, discovered cave passages, equipment and solved puzzles. The title offers resume and a confirmed new voyage. Unfinished dial inputs reset when you leave a puzzle.
 
@@ -322,7 +329,7 @@ Loop Pad stores three editable demos and three sketch slots independently of Tra
 
 Tracker autosaves the three editable demos and two sketches together locally. Resetting one slot requires confirmation. Each song has up to eight bars of 16 steps. The clipboard and playback settings last only for the session.
 
-Other carts keep progress, checkpoints and undo history for the current run. Pause with the Game menu or close the lid to take a break.
+Other carts keep progress, checkpoints and undo history for the current run. Pause with Home or close the lid to take a break.
 
 ### Phase 2 — Test the idea early
 
