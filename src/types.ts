@@ -45,6 +45,7 @@ export interface CartAPI {
   };
   load?(): string | null;
   save?(data: string): boolean;
+  readonly utcDay?: number; // UTC days since Unix epoch for shared daily boards.
   readonly bestScore?: number; // Highest completed score for this cart.
   readonly input: InputState;
   beep(freqHz: number, durationMs: number): void;
@@ -87,7 +88,7 @@ export interface GfxAPI {
 
 export interface CartMeta {
   id: string;
-  title: string; // Max 10 chars
+  title: string; // Max 11 chars
   author: "human" | "ai-raw" | "ai-steered";
   version: number;
 }

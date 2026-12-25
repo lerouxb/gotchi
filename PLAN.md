@@ -104,6 +104,7 @@ export interface CartAPI {
   };
   load?(): string | null; // Per-cart save, or null if absent or unavailable.
   save?(data: string): boolean; // False if local persistence fails.
+  readonly utcDay?: number; // Shared UTC day for daily boards.
   readonly bestScore?: number; // Highest completed score for this cart.
   readonly input: InputState;
   beep(freqHz: number, durationMs: number): void;
@@ -129,7 +130,7 @@ export interface GfxAPI {
 
 export interface CartMeta {
   id: string;
-  title: string; // Max 10 chars
+  title: string; // Max 11 chars
   author: "human" | "ai-raw" | "ai-steered";
   version: number;
 }
@@ -301,6 +302,9 @@ The prototype boots into a local library using `src/carts/index.ts`. Use the D-p
 
 | Cart | Controls and goal | What to test at size |
 | --- | --- | --- |
+| Cascade | Z turns a pair, Up swaps, Down accelerates and X drops. Join four alike. | Can you spot disconnected pieces falling into a chain? |
+| Letterpress | Trace five words with arrows and Z. X undoes, Q opens hints. Left on the title selects earlier UTC days. | Can you read the letters, track the cursor and correct an ambiguous path? |
+| Ricochet | X aims, Z launches, arrows steer the paddle. Hold X during play for slow motion. | Can you anticipate rebounds and distinguish bonuses from the ball? |
 | Echo Grove | Choose Normal or Reverse with left/right, Z starts, arrows repeat the calls. X replays once and Q opens practice. | Can you follow double notes with the sound off and distinguish the calls through the piezo filter? |
 | Blackwood | Left/right selects a card, Z plays it, X ends the turn and Q opens the deck. Draft or heal between fights. | Can you spot the Sap cost, predict incoming damage and use block before Ram? |
 | Hexwheel | Left/right picks a reel, X holds, Z spins, Down strikes. Q shows symbols and relics. | Can you compare incoming damage against block and decide whether to respin? |

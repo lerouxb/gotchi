@@ -8,7 +8,15 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 ## Games
 
-The [game library](src/carts) includes 19 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+The [game library](src/carts) includes 22 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+
+![Cascade, Letterpress and Ricochet](output/arcade-gallery.png)
+
+**Cascade** drops pairs of tiles. Match four touching marks to clear them. **Z** rotates, **Up** swaps the marks, and **X** drops the pair. Chain clears multiply your score.
+
+**Letterpress** has five hidden words of five letters each. Trace them with the arrows and **Z**, using each square once. **X** undoes a pick and **Q** shows hints. A new board arrives at midnight UTC. Press **Left** on the title screen for earlier boards.
+
+**Ricochet** has five brick walls. **X** changes your aim before launch, **Z** serves, and the arrows move your paddle. Hold **X** during play to slow time. Catch falling bonuses for multiball or a wider paddle.
 
 ![Echo Grove, Blackwood, Hexwheel, Iron Orchard, Briar Vale and Pinball](output/grove-gallery.png)
 

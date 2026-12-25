@@ -1,3 +1,6 @@
+import ricochet from "./ricochet";
+import cascade from "./cascade";
+import letterpress from "./letterpress";
 import echoGrove from "./echoGrove";
 import blackwood from "./blackwood";
 import hexwheel from "./hexwheel";
@@ -21,6 +24,9 @@ import moonlinks from "./moonlinks";
 import inkbay from "./inkbay";
 
 export const library = [
+  { cart: ricochet, genre: "ARCADE" },
+  { cart: cascade, genre: "PUZZLE" },
+  { cart: letterpress, genre: "WORD GRID" },
   { cart: echoGrove, genre: "MEMORY" },
   { cart: blackwood, genre: "DECK RPG" },
   { cart: hexwheel, genre: "SLOT RPG" },

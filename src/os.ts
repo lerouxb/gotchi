@@ -107,6 +107,9 @@ export function press(source: string, key: Key | MenuKey) {
   return false;
 }
 const api: CartAPI = {
+  get utcDay() {
+    return Math.floor(Date.now() / 86400000);
+  },
   openGameMenu() {
     if (mode === "game" && !menu) setMenu("gameMenu");
   },
@@ -233,9 +236,16 @@ export function update() {
   else if (b.pressed) transition("library");
 }
 
+// Tighten spacing for eleven-letter titles to fit the 123-pixel library row.
+function cartTitle(label: string, y: number, color: 0 | 1, center = false) {
+  const pitch = label.length > 10 ? 11 : 12;
+  const x = center ? 65 - Math.floor((label.length * pitch) / 2) : 3;
+  for (let i = 0; i < label.length; i++)
+    g.text(label[i]!, x + pitch * i, y, color, 2);
+}
 function title(label: string) {
   g.rect(0, 0, 128, 26, 1, true);
-  g.text(label, 65 - label.length * 6, 6, 0, 2);
+  cartTitle(label, 6, 0, true);
 }
 export function draw() {
   if (closed) return;
@@ -289,7 +299,7 @@ export function draw() {
       const active = cursor === start + i,
         y = 21 + i * 20;
       if (active) g.rect(0, y - 2, 123, 18, 1, true);
-      g.text(meta.title, 3, y, active ? 0 : 1, 2);
+      cartTitle(meta.title, y, active ? 0 : 1);
     });
     g.line(126, 19, 126, 97);
     g.rect(
