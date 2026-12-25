@@ -55,6 +55,7 @@ export interface CartAPI {
 }
 
 export interface GfxAPI {
+  readonly petKind: string; // Selected companion for custom animated sprites.
   /** Draw the player's 13 × 9 companion at the given top-left corner. */
   pet(x: number, y: number, scale?: number, color?: Bit): void;
   /** Draw the player's 13 × 13 portrait. */

@@ -1,3 +1,4 @@
+import briar from "./briar";
 import loopPad from "./loopPad";
 import tracker from "./tracker";
 import lighthouse from "./lighthouse";
@@ -16,6 +17,7 @@ import moonlinks from "./moonlinks";
 import inkbay from "./inkbay";
 
 export const library = [
+  { cart: briar, genre: "ADVENTURE" },
   { cart: loopPad, genre: "MUSIC" },
   { cart: tracker, genre: "MUSIC" },
   { cart: lighthouse, genre: "3D ADVENTURE" },

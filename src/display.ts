@@ -205,6 +205,9 @@ export const gfx: GfxAPI = {
     for (let i = 0; i < w * h; i++)
       if (bitmap[i]) pset(x + (i % w), y + Math.floor(i / w), color);
   },
+  get petKind() {
+    return pet.name;
+  },
   pet: pet.draw,
   owner: owner.draw,
   text(str, x, y, color = 1, scale = 1) {
