@@ -38,7 +38,7 @@ You start with **30 seconds**. Every five consecutive catches bank **+1 second**
 
 **Blackwood** is a forest deck-builder starring your pet. Use left/right to pick a card, **Z** to spend Sap and play it, **X** to end your turn and **Q** to browse the deck. Match your block to the incoming damage shown under FOE to stop Web and Drain. At camp, draft a card or rest for 8 HP.
 
-**Inventory** is an eight-fight roguelike played inside a backpack. Try moving the stone one slot left, between the sword and your pet. The stone adds 3 damage beside a sword, and your pet doubles it. Watch your opening hit jump from 4 to 10.
+**Inventory** is an eight-fight roguelike played inside a backpack. Try moving the stone one slot left, beside both the sword and your pet. The stone changes from **OFF** to **X2** as the sword activates it and your pet doubles its 3 damage. Watch your opening hit jump from 4 to 10.
 
 Choose a pet path with **Left/Right** on the title screen. Press **Z** to pick a slot, move with the arrows to preview a swap, then press **Z** to confirm or **X** to cancel. Repack freely before the first blow. Press **X** with nothing selected to fight one round. If the enemy survives, your pet swaps with the dotted slot and you get one more swap. Press **Q** for the guides.
 

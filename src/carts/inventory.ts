@@ -34,7 +34,11 @@ const pool: Item[] = [
   "MOSS",
   "BISCUIT",
 ];
-const paths = ["RIGHT", "DOWN", "DIAGONAL"];
+const paths = [
+  { name: "RIGHT", dx: 1, dy: 0 },
+  { name: "DOWN", dx: 0, dy: 1 },
+  { name: "DIAGONAL", dx: 1, dy: 1 },
+];
 function near(i: number, j: number, w: number) {
   return (
     Math.abs((i % w) - (j % w)) +
@@ -53,33 +57,36 @@ export function effects(bag: Slot[], w: number) {
     guard = 0,
     rot = 0,
     cost = 0;
-  bag.forEach((id, i) => {
+  const multipliers = bag.map((id, i) => {
     const n = near(i, pet, w) ? boost : 1;
+    let damage = 0,
+      defense = 0,
+      poison = 0;
     switch (id) {
       case "SWORD":
-        hit += 4 * n;
+        damage = 4;
         break;
       case "SHIELD":
-        guard += 3 * n;
+        defense = 3;
         break;
       case "STONE":
-        hit += 3 * n * count(i, "SWORD");
+        damage = 3 * count(i, "SWORD");
         break;
       case "THORNS":
-        hit += 4 * n * count(i, "SHIELD");
+        damage = 4 * count(i, "SHIELD");
         break;
       case "VENOM":
-        rot += 2 * n * count(i, "SWORD");
+        poison = 2 * count(i, "SWORD");
         break;
       case "SKULL":
-        hit += 8 * n;
+        damage = 8;
         cost += 2;
         break;
       case "DRAKE":
-        hit += 9 * n;
+        damage = 9;
         break;
       case "BELL":
-        if (Math.floor(i / w) === Math.floor(pet / w)) hit += 5 * n;
+        if (Math.floor(i / w) === Math.floor(pet / w)) damage = 5;
         break;
       case "COIL":
         bag.forEach((s, j) => {
@@ -88,15 +95,25 @@ export function effects(bag: Slot[], w: number) {
             Math.floor(i / w) === Math.floor(j / w) &&
             (s === "SWORD" || s === "SHIELD" || s === "COIL")
           )
-            hit += 3 * n;
+            damage += 3;
         });
         break;
       case "MOSS":
-        guard += 2 * n * count(i, null);
+        defense = 2 * count(i, null);
         break;
+      case "EGG":
+      case "CRACKED":
+      case "BISCUIT":
+        return n > 1 ? 1 : 0;
+      default:
+        return 1;
     }
+    hit += damage * n;
+    guard += defense * n;
+    rot += poison * n;
+    return damage || defense || poison ? n : 0;
   });
-  return { hit, guard, rot, cost, boost };
+  return { hit, guard, rot, cost, boost, multipliers };
 }
 
 function swap(bag: Slot[], i: number, j: number) {
@@ -104,8 +121,9 @@ function swap(bag: Slot[], i: number, j: number) {
 }
 function petStep(bag: Slot[], w: number, path: number) {
   const i = bag.indexOf("PET");
-  const x = ((i % w) + Number(path !== 1)) % w;
-  const y = (Math.floor(i / w) + Number(path !== 0)) % (bag.length / w);
+  const { dx, dy } = paths[path]!;
+  const x = ((i % w) + dx) % w;
+  const y = (Math.floor(i / w) + dy) % (bag.length / w);
   return y * w + x;
 }
 
@@ -136,6 +154,8 @@ const foes = [
 const health = [16, 24, 36, 48, 60, 74, 88, 118];
 const maxLife = 32;
 const last = health.length - 1;
+// Reserve a full run of loot and route draws even if the player dies early.
+const drawsPerRun = 3 * last + 2 * (last - 1);
 type Mode = "title" | "fight" | "loot" | "route";
 const cart: Cart = {
   meta: { id: "inventory", title: "Inventory", author: "ai-raw", version: 1 },
@@ -147,6 +167,7 @@ const cart: Cart = {
       life = maxLife,
       hp = health[0]!,
       impact = 0,
+      ending = 0,
       damage = 0,
       rot = 0;
     let foe = foes[0]!,
@@ -172,7 +193,7 @@ const cart: Cart = {
     function begin(api: CartAPI) {
       const n = Number(api.load?.());
       const run = Number.isSafeInteger(n) && n > 0 ? n % 1024 : 0;
-      for (let i = 0; i < run; i++) api.rand();
+      for (let i = 0; i < run * drawsPerRun; i++) api.rand();
       api.save?.(String(run + 1));
       mode = "fight";
     }
@@ -184,7 +205,7 @@ const cart: Cart = {
       if (stats.loss) api.vibrate(45);
       if (life <= 0) {
         api.beep(88, 240);
-        api.gameOver(score);
+        ending = 8;
         return;
       }
       const pet = bag.indexOf("PET");
@@ -211,7 +232,7 @@ const cart: Cart = {
       api.setScore(score);
       if (stage === last) {
         api.beep(1080, 220);
-        api.gameOver(score);
+        ending = 8;
         return;
       }
       stage++;
@@ -251,6 +272,22 @@ const cart: Cart = {
       swapped = false;
       mode = "fight";
     }
+    function drawResult(g: GfxAPI) {
+      const won = life > 0;
+      band(g, won ? "THE LOOT IS SAFE" : "THE BAG BURST", 0);
+      if (won) {
+        g.owner(24, 22, 3);
+        g.pet(72, 34, 3);
+        stamp(g, "SWORD", 80, 15, 2);
+      } else {
+        beast(g, foe, 64, 40, 4);
+        stamp(g, "STONE", 13, 43, 2);
+        stamp(g, "SHIELD", 100, 25, 2);
+      }
+      center(g, won ? "VICTORY" : "DEFEAT", 69, 1, 2);
+      center(g, (won ? 8 : stage) + "/8 WON   SCORE " + score, 95);
+      if (!ending) band(g, "Z RETRY   X LIBRARY");
+    }
     return {
       menuPages: [
         {
@@ -263,7 +300,7 @@ const cart: Cart = {
               "REPACK FREE AT FIRST",
               "THEN 1 SWAP A TURN",
               "NEAR MEANS SIDES",
-              "NO DIAGONAL BONUS",
+              "OFF MEANS INACTIVE",
               "WIN ALL 8 FIGHTS",
             ]);
           },
@@ -301,12 +338,17 @@ const cart: Cart = {
       ],
       init() {},
       update(api) {
+        // The host silences the cartridge as soon as gameOver runs.
+        if (ending) {
+          if (--ending === 0) api.gameOver(score);
+          return;
+        }
         if (impact) impact--;
         const { left, right, up, down, a, b } = api.input;
         const dx = Number(right.pressed) - Number(left.pressed);
         const dy = Number(down.pressed) - Number(up.pressed);
         if (mode === "title") {
-          if (dx) path = (path + dx + 3) % 3;
+          if (dx) path = (path + dx + paths.length) % paths.length;
           if (a.pressed) begin(api);
         } else if (mode === "loot") {
           if (dx) choice = (choice + dx + 3) % 3;
@@ -341,27 +383,13 @@ const cart: Cart = {
           }
         }
       },
-      drawResult(g) {
-        const won = life > 0;
-        band(g, won ? "THE LOOT IS SAFE" : "THE BAG BURST", 0);
-        if (won) {
-          g.owner(24, 22, 3);
-          g.pet(72, 34, 3);
-          stamp(g, "SWORD", 80, 15, 2);
-        } else {
-          beast(g, foe, 64, 40, 4);
-          stamp(g, "STONE", 13, 43, 2);
-          stamp(g, "SHIELD", 100, 25, 2);
-        }
-        center(g, won ? "VICTORY" : "DEFEAT", 69, 1, 2);
-        center(g, (won ? 8 : stage) + "/8 WON   SCORE " + score, 95);
-        band(g, "Z RETRY   X LIBRARY");
-      },
+      drawResult,
       draw(g) {
+        if (ending) return drawResult(g);
         if (mode === "title") {
           center(g, "INVENTORY", 4, 1, 2);
           pack(g);
-          center(g, "< PET " + paths[path] + " >", 90);
+          center(g, "< PET " + paths[path]!.name + " >", 90);
           center(g, "X2 ON NEARBY GEAR", 102);
           band(g, "Z START   Q GUIDE");
           return;
@@ -421,7 +449,6 @@ const cart: Cart = {
         const ox = 3 + (4 - w) * 9,
           oy = 18 + (3 - bag.length / w) * 9;
         const dest = petStep(slots, w, path);
-        const pet = slots.indexOf("PET");
         g.rect(ox - 2, oy - 2, w * 18 + 3, (bag.length / w) * 18 + 3);
         for (let i = 0; i < slots.length; i++) {
           const x = ox + (i % w) * 18,
@@ -436,7 +463,7 @@ const cart: Cart = {
             g.rect(x + 11, y, 6, 6, ink ? 0 : 1, true);
             g.rect(x + 12, y + 1, 4, 4, ink, true);
           }
-          if (near(i, pet, w) && s) {
+          if (stats.multipliers[i]! > 1) {
             g.rect(x, y, 5, 5, ink ? 0 : 1, true);
             g.line(x + 2, y, x + 2, y + 4, ink);
             g.line(x, y + 2, x + 4, y + 2, ink);
@@ -461,19 +488,17 @@ const cart: Cart = {
           78,
         );
         const id = slots[cursor];
-        const boosted = near(cursor, pet, w);
+        const multiplier = stats.multipliers[cursor]!;
         const name = id === "PET" ? g.petKind : (id ?? "EMPTY");
         const tag =
           held >= 0 ? "SWAP" : swapped ? "LOCK" : round ? "1 MOVE" : "FREE";
         g.text(
           name +
-            (id &&
-            boosted &&
-            id !== "BISCUIT" &&
-            id !== "EGG" &&
-            id !== "CRACKED"
-              ? " X" + stats.boost
-              : ""),
+            (multiplier === 0
+              ? " OFF"
+              : multiplier > 1
+                ? " X" + multiplier
+                : ""),
           3,
           93,
         );
@@ -481,7 +506,7 @@ const cart: Cart = {
         center(
           g,
           id === "PET"
-            ? paths[path] + " BOOST X" + stats.boost
+            ? paths[path]!.name + " BOOST X" + stats.boost
             : id
               ? items[id].tip
               : "ROOM FOR LOOT",
