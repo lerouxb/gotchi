@@ -6,6 +6,7 @@ import cascade from "./cascade";
 import letterpress from "./letterpress";
 import echoGrove from "./echoGrove";
 import blackwood from "./blackwood";
+import inventory from "./inventory";
 import hexwheel from "./hexwheel";
 import ironOrchard from "./ironOrchard";
 import briar from "./briar";
@@ -34,6 +35,7 @@ const collection: { cart: Cart; genre: string; plus?: Cart }[] = [
   { cart: letterpress, genre: "WORD GRID" },
   { cart: echoGrove, genre: "MEMORY" },
   { cart: blackwood, genre: "DECK RPG" },
+  { cart: inventory, genre: "PACK RPG" },
   { cart: hexwheel, genre: "SLOT RPG" },
   { cart: ironOrchard, genre: "TANK COMBAT" },
   { cart: briar, genre: "ADVENTURE" },
