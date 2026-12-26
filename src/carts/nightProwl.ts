@@ -26,14 +26,15 @@ export function beams(yard: Yard, turn: number) {
 }
 
 export function generateYard(rand: () => number, level: number, day = 0): Yard {
+  // The host resets its seed on retry, so vary every placement by UTC day.
+  const pick = (n: number) => (Math.floor(rand() * n) + day) % n;
   const tiles = Array<string>(81).fill(".");
   const yard: Yard = { tiles, guards: [] };
   const route = [start];
   for (let half = 0; half < 2; half++) {
     const moves = [-9, -9, -9, -9, 1, 1, 1, 1];
-    // The host resets its seed on retry. Rotate the route choices each UTC day.
     while (moves.length) {
-      const i = (Math.floor(rand() * moves.length) + day) % moves.length;
+      const i = pick(moves.length);
       route.push(route.at(-1)! + moves.splice(i, 1)[0]!);
     }
   }
@@ -41,7 +42,7 @@ export function generateYard(rand: () => number, level: number, day = 0): Yard {
   tiles[gate] = "E";
   const free = tiles.map((_, p) => p).filter((p) => !route.includes(p));
   function place(tile: string) {
-    const p = free.splice(Math.floor(rand() * free.length), 1)[0]!;
+    const p = free.splice(pick(free.length), 1)[0]!;
     tiles[p] = tile;
     return p;
   }
@@ -61,7 +62,7 @@ export function generateYard(rand: () => number, level: number, day = 0): Yard {
   // Keep a walkable route even without a power. X can wait out a beam.
   for (let i = 0; i < level + 1; i++) {
     const pos = place("G");
-    yard.guards.push({ pos, facing: Math.floor(rand() * 4) });
+    yard.guards.push({ pos, facing: pick(4) });
     const cycle = dirs.map((_, t) => beams(yard, t));
     let turn = 0;
     for (const p of route.slice(1)) {
@@ -78,7 +79,7 @@ export function generateYard(rand: () => number, level: number, day = 0): Yard {
     dirs.some((d) => route.includes(step(p, d)) && step(p, d) !== gate),
   );
   for (let i = 0; i < 3 && loot.length; i++) {
-    const p = loot.splice(Math.floor(rand() * loot.length), 1)[0]!;
+    const p = loot.splice(pick(loot.length), 1)[0]!;
     tiles[p] = "*";
   }
   return yard;
@@ -109,9 +110,10 @@ const cart: Cart = {
     let phase: "title" | "hunt" | "pick" = "hunt",
       hasKey = false,
       quiet = false,
-      power = 0;
+      power = 0; // 0 ready, positive steps remaining, -1 spent.
     let result = "";
     function enter(api: CartAPI) {
+      if (level === 1) day = api.utcDay ?? 0;
       yard = generateYard(() => api.rand(), level, day);
       pos = start;
       turn = 0;
@@ -162,14 +164,13 @@ const cart: Cart = {
         },
       ],
       init(api, showTitle) {
-        day = api.utcDay ?? 0;
-        enter(api);
         if (showTitle) phase = "title";
+        else enter(api);
       },
       update(api) {
         const { a, b, left, right, up, down } = api.input;
         if (phase === "title") {
-          if (a.pressed) phase = "hunt";
+          if (a.pressed) enter(api);
           return;
         }
         if (phase === "pick") {
@@ -226,11 +227,15 @@ const cart: Cart = {
       },
       drawResult(g) {
         g.text(result, 5, 6, 1, 2);
-        g.pet(45, 30, 3);
         if (result === "HOME!") {
+          g.owner(15, 22, 3);
+          g.pet(74, 34, 3);
           g.text("YOU: IS THAT MY KEY?", 4, 65);
           g.text(g.petKind + ": WHAT KEY?", 4, 77);
-        } else g.text("YARD " + level + " OF 3", 30, 70);
+        } else {
+          g.pet(45, 30, 3);
+          g.text("YARD " + level + " OF 3", 30, 70);
+        }
         g.text("SCORE " + score, 34, 94);
         g.text("Z RETRY   X LIBRARY", 7, 116);
       },

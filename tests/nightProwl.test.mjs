@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { gfx, bits } from "../src/display.ts";
 import { play } from "./play.mjs";
 import cart, { generateYard, beams } from "../src/carts/nightProwl.ts";
 function rng(seed) {
@@ -82,4 +83,30 @@ test("daily routes change but retries keep the same yard", () => {
   const yard = (day) => generateYard(rng(1), 1, day);
   assert.deepEqual(yard(20813), yard(20813));
   assert.notDeepEqual(yard(20813), yard(20814));
+});
+
+test("both guards move between days even when the host resets the seed", () => {
+  const yards = Array.from({ length: 30 }, (_, i) =>
+    generateYard(rng(1), 1, 20813 + i),
+  );
+  for (const i of [0, 1]) {
+    const positions = new Set(yards.map((yard) => yard.guards[i]?.pos));
+    assert.ok(positions.size >= 10);
+  }
+});
+
+test("leaving the title open overnight starts the same yard as a retry", () => {
+  const api = { utcDay: 20813, rand: rng(1), input: { a: { pressed: true } } };
+  const game = cart.create();
+  game.init(api, true);
+  api.utcDay++;
+  game.update(api);
+  const retry = cart.create();
+  retry.init({ ...api, rand: rng(1) }, false);
+  function screen(instance) {
+    gfx.clear();
+    instance.draw(gfx);
+    return bits.slice();
+  }
+  assert.deepEqual(screen(game), screen(retry));
 });
