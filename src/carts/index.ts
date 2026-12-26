@@ -14,6 +14,7 @@ import tracker from "./tracker";
 import lighthouse from "./lighthouse";
 import kingdom from "./kingdom";
 import dungeon from "./dungeon";
+import nightProwl from "./nightProwl";
 import pinball from "./pinball";
 import nightShift from "./nightShift";
 import windpost from "./windpost";
@@ -42,6 +43,7 @@ const collection: { cart: Cart; genre: string; plus?: Cart }[] = [
   { cart: lighthouse, genre: "3D ADVENTURE" },
   { cart: kingdom, genre: "CITY SIM" },
   { cart: dungeon, genre: "ROGUELIKE" },
+  { cart: nightProwl, genre: "STEALTH" },
   { cart: pinball, genre: "ARCADE" },
   { cart: nightShift, genre: "MYSTERY" },
   { cart: nightRun, genre: "RACING" },
