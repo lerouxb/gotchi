@@ -8,7 +8,7 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 ## Games
 
-The [game library](src/carts) includes 23 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+The [game library](src/carts) includes 24 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
 
 **Starfall+** is the first steered edition. Press **Up** from the top of the library to try it, or **Up** twice for the original. In Starfall+, catch 5, 10 and 15 stars in a row to reach ×2, ×3 and ×4 fever mode. A close dodge earns one extra point. A missed star or a hit breaks the streak.
 
@@ -43,6 +43,14 @@ You start with **30 seconds**. Every five consecutive catches bank **+1 second**
 **Iron Orchard** (Orchard in the library) puts you in a tank across three fields. Use the arrows to drive, **Z** to fire, and hold **X** to lock your aim while moving. Press **Q** for radar, then **Z** for options. Bank shots off angled steel for double points.
 
 **Briar Vale** is a scrolling adventure starring your chosen pet. Find three fireflies and bring them back to the bell. Move with the arrows, swing your sword with **Z**, and hold **X** to run. Open **Q → Map** to find your way.
+
+**The Long Walk** (Long Walk in the library) follows Gran’s map to a sea above the clouds. You and your pet cross six regions in 30 short hikes. Walk with the arrows, cross rivers on bridges and reach the flag to the east. Each step costs one unit of daylight. You can keep walking after dark.
+
+Each trail holds a page of Gran’s field book. Press **X** to spend two units of daylight and let your pet lead you to it. Press **Z** to see the map and use **Left/Right** to browse the book. At camp, **X** opens the book and **Z** starts the next day. Earn a point for each camp, each page and each arrival by sundown.
+
+The game saves each step locally. Resume whenever you like. To start a different journey, press **X** on the title screen and confirm with **Z**.
+
+![The Long Walk title, a pet following a scent, a page from Gran’s field book and a night at camp](output/long-walk.png)
 
 ![Night Run, Dice Duel, Prism, Beat Club, Moon Links and Ink Bay](output/games.png)
 
