@@ -48,6 +48,8 @@ function open(store = {}) {
     return lines.join(" ");
   }
   return {
+    hold: game.hold,
+    sample: game.sample,
     press(keys) {
       for (const key of keys) {
         game.taps(key);
@@ -58,6 +60,46 @@ function open(store = {}) {
     result: () => game.final,
   };
 }
+
+test("pressing both buttons on the road only waits", () => {
+  const game = open();
+  game.press("AAAUUUUU");
+  game.hold("AB");
+  game.hold("");
+  assert.match(game.press(""), /MILL T06\/60/);
+  assert.match(game.press("UUUUA"), /YOU CAUGHT MY KITE/);
+});
+
+test("a pet fetching the key misses the kite demonstration", () => {
+  const store = {};
+  const game = open(store);
+  game.press("AAA" + east + wait(8) + "AA");
+  game.press("QADDAA" + north + "AAA");
+  const saved = JSON.parse(store.raw);
+  assert.ok(saved.facts.includes("kite"));
+  assert.equal(saved.kite, false);
+  assert.match(game.press("QA"), /CATCH KITE FIRST/);
+});
+
+test("the pier shows the key exactly when the next action can take it", () => {
+  const game = open();
+  game.press("AAA" + east + wait(7));
+  const keyShaft = 27 * 128 + 97;
+  assert.equal(game.sample()[keyShaft], 0);
+  game.press("B");
+  assert.equal(game.sample()[keyShaft], 1);
+  game.press(wait(5));
+  assert.equal(game.sample()[keyShaft], 1);
+  game.press("B");
+  assert.equal(game.sample()[keyShaft], 0);
+});
+
+test("the pier exit opens for the crossing on turn 36", () => {
+  const game = open();
+  assert.match(game.press("AAA" + east + "RRRR" + wait(21)), /T34\/60 X /);
+  assert.match(game.press("B"), /T35\/60 RIGHT TO CAVE/);
+  assert.match(game.press("R"), /CAVE T36\/60/);
+});
 
 test("learn the kite and dial, reload, then let the pet save the mill", () => {
   const store = {};

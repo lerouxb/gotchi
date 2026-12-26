@@ -62,6 +62,20 @@ function neighbor(room: number, d: number) {
   return next >= 0 && next < places.length ? next : -1;
 }
 
+function roadBlock(room: number, next: number, turn: number, linked: boolean) {
+  if (room === pier && next === cave && turn < 36) return "SEA OUT AT TURN 36";
+  if (
+    !linked &&
+    ((room === dome && next === cave) || (room === cave && next === dome))
+  )
+    return "LIFT LOCKED BELOW";
+  return "";
+}
+
+function keyAtPier(turn: number) {
+  return turn >= 18 && turn < 24;
+}
+
 const cart: Cart = {
   meta: {
     id: "onemoreminute",
@@ -95,7 +109,11 @@ const cart: Cart = {
         api.save?.(JSON.stringify({ ...memory, facts: [...memory.facts] })) ??
         false;
     }
+    function petAway() {
+      return (job === 1 && turn < 12) || (job === 2 && turn < 18);
+    }
     function learn(api: CartAPI, fact: Fact, demonstrated = false) {
+      demonstrated = demonstrated && !petAway();
       if (!memory.facts.has(fact) || demonstrated) {
         if (demonstrated && (fact === "kite" || fact === "key"))
           memory[fact] = true;
@@ -185,7 +203,7 @@ const cart: Cart = {
               "MILL. CAN YOU STAY",
               "A MOMENT?",
             );
-            if (job === 2)
+            if (petAway())
               say(
                 "YOU",
                 "THE MILL IS SAFE.",
@@ -227,7 +245,7 @@ const cart: Cart = {
             );
           break;
         case pier:
-          learn(api, "key", !key && turn >= 18 && turn < 24);
+          learn(api, "key", !key && keyAtPier(turn));
           if (key)
             say(
               "PET",
@@ -243,7 +261,7 @@ const cart: Cart = {
               "OPENS THE TIDE LOCK.",
               "WHY DO YOU ASK?",
             );
-          else if (turn < 24) {
+          else if (keyAtPier(turn)) {
             key = true;
             notice = "";
             say(
@@ -368,17 +386,9 @@ const cart: Cart = {
       if (pos * sign >= 0 && next < 0) return false;
       let dest = pos + sign;
       if (Math.abs(dest) > 4) {
-        if (
-          (room === dome && next === cave) ||
-          (room === cave && next === dome)
-        ) {
-          if (!linked) {
-            notice = "LIFT LOCKED BELOW";
-            return false;
-          }
-        }
-        if (next === cave && turn + 1 < 36) {
-          notice = "SEA OUT AT TURN 36";
+        const block = roadBlock(room, next, turn + 1, linked);
+        if (block) {
+          notice = block;
           return false;
         }
         room = next;
@@ -531,14 +541,15 @@ const cart: Cart = {
             phase = "journal";
             return;
           }
+          const interact = !d && a.pressed && !x && !y;
           if (d) {
             if (!walk(d)) {
               api.beep(150, 30);
               return;
             }
-          } else if (!b.pressed && !(a.pressed && !x && !y)) return;
+          } else if (!b.pressed && !interact) return;
           tick(api);
-          if (a.pressed && !d && inspect(api)) return;
+          if (interact && inspect(api)) return;
         }
         if (turn === 60) endMinute(api);
       },
@@ -609,7 +620,7 @@ const cart: Cart = {
           g.text("ARROWS  X BACK  " + turn, 6, 116);
           return;
         }
-        const away = (job === 1 && turn < 12) || (job === 2 && turn < 18);
+        const away = petAway();
         const prompt = [
           kite ? "Z TALK" : "Z KITE",
           "Z CLOCK",
@@ -795,10 +806,7 @@ function scene(
       g.rect(cx + dx * i * 11 - 1, cy + dy * i * 11 - 1, 3, 3, 1, true);
     const ax = cx + dx * 56,
       ay = cy + dy * 49;
-    const shut =
-      (next === cave && (room === pier ? turn < 36 : !linked)) ||
-      (room === cave && next === dome && !linked);
-    if (shut) {
+    if (roadBlock(room, next, turn + 1, linked)) {
       g.rect(ax - 3, ay - 3, 7, 7, 0, true);
       g.text("X", ax - 2, ay - 3);
     } else
@@ -870,8 +878,8 @@ function scene(
   } else if (room === pier) {
     wave(turn < 36 ? 78 : 100);
     for (const a of [17, 32, 84, 99]) g.rect(a, 38, 6, 15, 1, true);
-    if (turn < 18) person(g, 27, 19, "FISHER", 2);
-    if (turn >= 18 && turn < 24 && !key) {
+    if (turn + 1 < 18) person(g, 27, 19, "FISHER", 2);
+    if (keyAtPier(turn + 1) && !key && !away) {
       g.circle(86, 27, 5);
       g.rect(91, 26, 14, 3, 1, true);
       g.rect(101, 29, 4, 5, 1, true);
