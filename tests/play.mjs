@@ -24,6 +24,9 @@ export function play(cart, rand = () => 0.5, bestScore = 0, host = {}) {
       assert.equal(score, n);
     },
     ...host,
+    get utcDay() {
+      return host.utcDay;
+    },
   };
   instance.init(api);
   const sample = () => {

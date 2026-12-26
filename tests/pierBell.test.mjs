@@ -34,19 +34,58 @@ test("Pier Bell reveals one page per day and saves before the reply", () => {
   assert.deepEqual(parse(store.save), { picks: [0, 1], day: 105 });
 });
 
-test("Pier Bell finishes after four pages and remembers who called the ferry", () => {
+test("Pier Bell keeps the page three answer separate from Bell Tide", () => {
   const store = {};
-  for (const [day, panels] of [2, 3, 2, 3].entries()) {
-    const game = play(pierBell, undefined, 0, {
-      utcDay: day,
-      load: () => store.save ?? null,
-      save: (v) => ((store.save = v), true),
-      remember: (k, v) => ((store.memory = { [k]: v }), true),
-    });
-    game.taps("A".repeat(panels) + (day === 2 ? "DA" : "A") + "AAAA");
-  }
-  assert.equal(parse(store.save).picks.length, pages.length);
-  assert.deepEqual(store.memory, { ferry: "pet" });
+  visit(store, 1);
+  visit(store, 2);
+  const host = {
+    utcDay: 3,
+    load: () => store.save,
+    save: (v) => ((store.save = v), true),
+    recall: () => store.ferry,
+    remember: (_, v) => ((store.ferry = v), true),
+  };
+  play(pierBell, undefined, 0, host).taps("AADA");
+  assert.equal(store.ferry, undefined);
+  host.utcDay++;
+  store.ferry = "you";
+  const game = play(pierBell, undefined, 0, host);
+  const story = { picks: parse(store.save).picks, caller: store.ferry };
+  assert.equal(pages[3].choices(story)[0], "LET PET GO");
+  assert.ok(pages[3].panels(story)[1].lines.includes("LITTLE ONE. YOU."));
+  game.taps("AAAAAA");
+  assert.deepEqual(parse(store.save).picks, [0, 0, 1, 0]);
+});
+
+test("failed saves keep the selected choice available for retry", () => {
+  const attempts = [];
+  const game = play(pierBell, undefined, 0, {
+    utcDay: 5,
+    save: (v) => attempts.push(parse(v)) > 1,
+  });
+  game.taps("AAD");
+  const choice = game.sample();
+  game.taps("A");
+  assert.notDeepEqual(game.sample(), choice);
+  game.taps("A");
+  assert.deepEqual(attempts, Array(2).fill({ picks: [1], day: 5 }));
+});
+
+test("midnight wakes a resting cart and confirmation uses the current day", () => {
+  let saved;
+  const host = {
+    utcDay: 10,
+    save: (v) => ((saved = parse(v)), true),
+  };
+  const game = play(pierBell, undefined, 0, host);
+  game.taps("AA");
+  host.utcDay++;
+  game.taps("AAAAAA");
+  assert.deepEqual(saved, { picks: [0], day: 11 });
+  host.utcDay++;
+  game.hold("");
+  game.taps("AAAA");
+  assert.deepEqual(saved, { picks: [0, 0], day: 12 });
 });
 
 test("Bell Tide's caller changes what the ferryman says", () => {
@@ -55,9 +94,9 @@ test("Bell Tide's caller changes what the ferryman says", () => {
     pages[2].panels(story(caller)).flatMap((p) => p.lines);
   assert.ok(lines("pet").includes("THE LITTLE ONE"));
   assert.ok(!lines(null).includes("TIDE ROOMS ONCE."));
-  assert.notDeepEqual(
-    pages[3].choices(story("pet")),
-    pages[3].choices(story("you")),
+  assert.equal(
+    pages[3].choices({ picks: [0, 0, 0], caller: "pet" })[0],
+    "GO ALONE",
   );
 });
 

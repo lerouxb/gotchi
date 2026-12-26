@@ -116,27 +116,27 @@ export const pages: Page[] = [
   },
   {
     title: "A FAVOUR",
-    panels: ({ picks, caller }) => [
+    panels: ({ picks }) => [
       say(null, "THE FERRY IS BACK.", "ITS BELL ROPE HAS", "SNAPPED."),
       say(
         "ferry",
         "SOMEONE MUST RING",
         "MY BELL ACROSS",
         "THE BAY.",
-        caller === "pet" ? "LITTLE ONE. YOU." : "YOU. AS PROMISED.",
+        picks[2] ? "LITTLE ONE. YOU." : "YOU. AS PROMISED.",
       ),
       picks[0]
         ? say("pet", "I KNOW ITS HUM.", "I CAN FIND THE WAY", "IN THE FOG.")
         : say("pet", "IT RINGS WITHOUT", "A CLAPPER. I KNOW", "THE RHYTHM!"),
     ],
-    choices: ({ caller }) => [
-      caller === "pet" ? "LET PET GO" : "GO ALONE",
+    choices: ({ picks }) => [
+      picks[2] ? "LET PET GO" : "GO ALONE",
       "GO TOGETHER",
     ],
-    replies: ({ caller }, pick) => [
+    replies: ({ picks }, pick) => [
       pick
         ? say("pet", "TOGETHER THEN.", "YOU ROW. I RING.")
-        : caller === "pet"
+        : picks[2]
           ? say("pet", "WAIT FOR ME ON", "THE PIER. I WILL", "BE BACK BY DARK.")
           : say("pet", "I WILL KEEP THE", "LAMP LIT UNTIL", "YOU COME HOME."),
       say(null, "THE FERRY SLIPS", "INTO THE FOG.", "", "TO BE CONTINUED..."),
@@ -195,6 +195,7 @@ const cart: Cart = {
       panels: Panel[] = [],
       at = 0,
       choosing = false,
+      saveFailed = false,
       cursor = 0,
       tick = 0;
     const story = (): Story => ({ picks: save.picks, caller });
@@ -208,12 +209,11 @@ const cart: Cart = {
       const page = pages[save.picks.length]!;
       const pick = cursor;
       // Save the confirmed choice before revealing what happens next.
-      save = { picks: [...save.picks, pick], day: today };
-      api.save?.(JSON.stringify(save));
-      if (save.picks.length === 3) {
-        caller = pick ? "pet" : "you";
-        api.remember?.("ferry", caller);
-      }
+      const next = { picks: [...save.picks, pick], day: api.utcDay ?? 0 };
+      saveFailed = !api.save?.(JSON.stringify(next));
+      if (saveFailed) return;
+      save = next;
+      today = next.day;
       panels = page.replies(story(), pick);
       at = 0;
       choosing = false;
@@ -223,6 +223,7 @@ const cart: Cart = {
       ]);
     }
     return {
+      animatedTitle: true,
       menuPages: [
         {
           label: "HOW TO",
@@ -234,7 +235,7 @@ const cart: Cart = {
             g.text("MISSED DAYS WAIT", 4, 70);
             g.text("FOR YOU.", 4, 82);
             g.text("NEW PAGE AT", 4, 98);
-            g.text("MIDNIGHT UTC.", 4, 108);
+            g.text("MIDNIGHT UTC.", 4, 107);
           },
         },
       ],
@@ -247,7 +248,14 @@ const cart: Cart = {
       update(api) {
         tick++;
         const { up, down, a } = api.input;
-        if (!panels.length) return;
+        if (!panels.length) {
+          const day = api.utcDay ?? 0;
+          if (day !== today) {
+            today = day;
+            open();
+          }
+          return;
+        }
         if (choosing) {
           if (up.pressed || down.pressed) {
             cursor = 1 - cursor;
@@ -287,7 +295,9 @@ const cart: Cart = {
         const panel = panels[at]!;
         g.rect(0, 0, 128, 19, 1, true);
         g.text(
-          page + 1 + "/" + pages.length + " " + pages[page]!.title,
+          saveFailed
+            ? "SAVE FAILED. Z RETRY"
+            : page + 1 + "/" + pages.length + " " + pages[page]!.title,
           4,
           6,
           0,
