@@ -8,7 +8,7 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 ## Games
 
-The [game library](src/carts) includes 23 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+The [game library](src/carts) includes 24 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
 
 **Starfall+** is the first steered edition. Press **Up** from the top of the library to try it, or **Up** twice for the original. In Starfall+, catch 5, 10 and 15 stars in a row to reach ×2, ×3 and ×4 fever mode. A close dodge earns one extra point. A missed star or a hit breaks the streak.
 
@@ -43,6 +43,12 @@ You start with **30 seconds**. Every five consecutive catches bank **+1 second**
 **Iron Orchard** (Orchard in the library) puts you in a tank across three fields. Use the arrows to drive, **Z** to fire, and hold **X** to lock your aim while moving. Press **Q** for radar, then **Z** for options. Bank shots off angled steel for double points.
 
 **Briar Vale** is a scrolling adventure starring your chosen pet. Find three fireflies and bring them back to the bell. Move with the arrows, swing your sword with **Z**, and hold **X** to run. Open **Q → Map** to find your way.
+
+**One More Minute** (One More Min in the library) starts at 23:59. In 60 turns the village will disappear. Only your pet remembers what happened last time. Follow the dotted roads with the arrows, press **Z** at a crossroads to interact and **X** to wait. Reading dialogue costs no turns.
+
+Press **Q** for the journal and switch to the map with **Left/Right**. Press **Z** in the journal to plan a new loop. Once you show your pet how to do something, you can send it to do that job while you go elsewhere. The journal and learned jobs survive a reload. Each visit begins back at home. There are two endings.
+
+![One More Minute title, the pet waking you, the mill and the next loop's pet jobs](output/one-more-minute.png)
 
 ![Night Run, Dice Duel, Prism, Beat Club, Moon Links and Ink Bay](output/games.png)
 
