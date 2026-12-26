@@ -9,6 +9,7 @@ import blackwood from "./blackwood";
 import hexwheel from "./hexwheel";
 import ironOrchard from "./ironOrchard";
 import briar from "./briar";
+import longWalk from "./longWalk";
 import loopPad from "./loopPad";
 import tracker from "./tracker";
 import lighthouse from "./lighthouse";
@@ -37,6 +38,7 @@ const collection: { cart: Cart; genre: string; plus?: Cart }[] = [
   { cart: hexwheel, genre: "SLOT RPG" },
   { cart: ironOrchard, genre: "TANK COMBAT" },
   { cart: briar, genre: "ADVENTURE" },
+  { cart: longWalk, genre: "HIKING" },
   { cart: loopPad, genre: "MUSIC" },
   { cart: tracker, genre: "MUSIC" },
   { cart: lighthouse, genre: "3D ADVENTURE" },
