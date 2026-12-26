@@ -8,7 +8,7 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 ## Games
 
-The [game library](src/carts) includes 23 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+The [game library](src/carts) includes 24 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
 
 **Starfall+** is the first steered edition. Press **Up** from the top of the library to try it, or **Up** twice for the original. In Starfall+, catch 5, 10 and 15 stars in a row to reach ×2, ×3 and ×4 fever mode. A close dodge earns one extra point. A missed star or a hit breaks the streak.
 
@@ -37,6 +37,14 @@ You start with **30 seconds**. Every five consecutive catches bank **+1 second**
 **Echo Grove** is a musical memory game. Watch the animals, then repeat their calls with the arrow keys. Press **X** for one replay per round or **Q** to practise. Choose Reverse on the title screen to play each sequence backwards. All cues work with the sound off.
 
 **Blackwood** is a forest deck-builder starring your pet. Use left/right to pick a card, **Z** to spend Sap and play it, **X** to end your turn and **Q** to browse the deck. Match your block to the incoming damage shown under FOE to stop Web and Drain. At camp, draft a card or rest for 8 HP.
+
+**Inventory** is an eight-fight roguelike played inside a backpack. Try moving the stone one slot left, between the sword and your pet. The stone adds 3 damage beside a sword, and your pet doubles it. Watch your opening hit jump from 4 to 10.
+
+Choose a pet path with **Left/Right** on the title screen. Press **Z** to pick a slot, move with the arrows to preview a swap, then press **Z** to confirm or **X** to cancel. Repack freely before the first blow. Press **X** with nothing selected to fight one round. If the enemy survives, your pet swaps with the dotted slot and you get one more swap. Press **Q** for the guides.
+
+After each win, recover 2 HP and choose one of three items or rest for 9 more HP. Compare the attack patterns at each fork on the way to the Moth Queen.
+
+![Inventory title, stone swap, loot choices and a full-size bag facing the Moth Queen](output/inventory.png)
 
 **Hexwheel** is a five-room slot roguelite. Press **Z** to spin. Select a reel with left/right and tap **X** to hold it. Press **Z** to respin the others or **Down** to strike now. Open **Q** to check symbols and relics.
 
