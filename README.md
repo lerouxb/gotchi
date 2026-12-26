@@ -8,7 +8,7 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 ## Games
 
-The [game library](src/carts) includes 23 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
+The [game library](src/carts) includes 24 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
 
 **Starfall+** is the first steered edition. Press **Up** from the top of the library to try it, or **Up** twice for the original. In Starfall+, catch 5, 10 and 15 stars in a row to reach ×2, ×3 and ×4 fever mode. A close dodge earns one extra point. A missed star or a hit breaks the streak.
 
@@ -43,6 +43,10 @@ You start with **30 seconds**. Every five consecutive catches bank **+1 second**
 **Iron Orchard** (Orchard in the library) puts you in a tank across three fields. Use the arrows to drive, **Z** to fire, and hold **X** to lock your aim while moving. Press **Q** for radar, then **Z** for options. Bank shots off angled steel for double points.
 
 **Briar Vale** is a scrolling adventure starring your chosen pet. Find three fireflies and bring them back to the bell. Move with the arrows, swing your sword with **Z**, and hold **X** to run. Open **Q → Map** to find your way.
+
+**Night Prowl** is a turn-based stealth game. Sneak your pet through three yards before sunrise. Routes change daily and stay the same on retries. Grab each key and reach the door in 30 turns. Collect stars for extra points. The guards turn clockwise after each step. Avoid striped squares and creaky boards marked **!**. Press **X** to hide for a turn or **Z** to use your trick once per yard. Shade lets you cross light for three steps. Paws lets you cross boards for eight.
+
+![Night Prowl title, the first yard and a choice of tricks](output/night-prowl.png)
 
 ![Night Run, Dice Duel, Prism, Beat Club, Moon Links and Ink Bay](output/games.png)
 
