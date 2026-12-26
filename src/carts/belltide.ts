@@ -238,6 +238,8 @@ const belltide: Cart = {
             speaker = 1 - speaker;
           if (a.pressed) {
             phase = "ending";
+            // Pier Bell's ferryman remembers who called him.
+            api.remember?.("ferry", speaker ? "pet" : "you");
             ring(api);
           }
           return;

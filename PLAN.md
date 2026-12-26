@@ -104,6 +104,8 @@ export interface CartAPI {
   };
   load?(): string | null; // Per-cart save, or null if absent or unavailable.
   save?(data: string): boolean; // False if local persistence fails.
+  recall?(fact: string): string | null; // Story fact shared between carts.
+  remember?(fact: string, value: string): boolean; // False if persistence fails.
   readonly utcDay?: number; // Shared UTC day for daily boards.
   readonly bestScore?: number; // Highest completed score for this cart.
   readonly input: InputState;

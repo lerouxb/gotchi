@@ -45,6 +45,9 @@ export interface CartAPI {
   };
   load?(): string | null;
   save?(data: string): boolean;
+  /** Story facts shared between carts, e.g. who called the ferry in Bell Tide. */
+  recall?(fact: string): string | null;
+  remember?(fact: string, value: string): boolean;
   readonly utcDay?: number; // UTC days since Unix epoch for shared daily boards.
   readonly bestScore?: number; // Highest completed score for this cart.
   readonly input: InputState;

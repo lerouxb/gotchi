@@ -10,6 +10,8 @@ Gotchi is an early browser prototype of a pocket-sized clamshell console. It exp
 
 The [game library](src/carts) includes 23 AI-assisted games, from pinball and turn-based dungeon crawling to city building and first-person exploration. Choose a pet in the Home menu and it follows you into several games.
 
+**Pier Bell** tells the bell-under-the-pier story one page a day. Your pet finds a bell, you choose what to do with **Up/Down** and **Z**, and your choice is saved before the next scene. Missed days wait for you. The ferryman remembers who called him in Bell Tide.
+
 **Starfall+** is the first steered edition. Press **Up** from the top of the library to try it, or **Up** twice for the original. In Starfall+, catch 5, 10 and 15 stars in a row to reach ×2, ×3 and ×4 fever mode. A close dodge earns one extra point. A missed star or a hit breaks the streak.
 
 You start with **30 seconds**. Every five consecutive catches bank **+1 second**, or **+2 seconds** if you skimmed a rock during that group. After the star shower, overtime brings five stars every two seconds. Press **Q** to check your stats, toggle music, restart or read the rules.

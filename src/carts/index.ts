@@ -1,4 +1,5 @@
 import type { Cart } from "../types";
+import pierBell from "./pierBell";
 import sunlancePlus from "./sunlancePlus";
 import sunlance from "./sunlance";
 import ricochet from "./ricochet";
@@ -28,6 +29,7 @@ import moonlinks from "./moonlinks";
 import inkbay from "./inkbay";
 
 const collection: { cart: Cart; genre: string; plus?: Cart }[] = [
+  { cart: pierBell, genre: "STORY" },
   { cart: sunlance, plus: sunlancePlus, genre: "SHMUP" },
   { cart: ricochet, genre: "ARCADE" },
   { cart: cascade, genre: "PUZZLE" },
