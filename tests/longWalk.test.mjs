@@ -114,7 +114,9 @@ test("a complete walk survives a reload at every camp and reaches 90 points", ()
     const t = trail(s.plan, d);
     assert.match(g.press("B"), /FOLLOW PET/);
     g.game.sample();
-    assert.match(g.press(path(t, s.pos, t.page, t.camp)), /GRAN \/ PAGE/);
+    const route = path(t, s.pos, t.page, t.camp);
+    assert.match(g.press(route.slice(0, -1)), /STEP ON PAGE/);
+    assert.match(g.press(route.at(-1)), /GRAN \/ PAGE/);
     g.press("A");
     assert.match(g.press(path(t, t.page, t.camp)), /PAGE FOUND BY SUNDOWN/);
     const save = store.raw;
@@ -127,6 +129,16 @@ test("a complete walk survives a reload at every camp and reaches 90 points", ()
   }
   assert.match(g.press("A"), /30 PAGES +30 SUNS SCORE 90\/90/);
   assert.equal(g.game.final, 90);
+});
+
+test("a fresh turn interrupts a held direction between repeats", () => {
+  const g = open();
+  g.press("AA");
+  g.game.hold("R", 15);
+  assert.equal(g.state().pos, 45);
+  g.game.hold("RU");
+  assert.equal(g.state().pos, 24);
+  assert.equal(g.state().moves, 4);
 });
 
 test("blocked steps, map browsing and repeated sniffing cost no extra light", () => {
@@ -175,6 +187,31 @@ test("starting over requires confirmation and replaces the old trail", () => {
   next.press("BA");
   assert.equal(next.state().moves, 0);
   assert.notDeepEqual(next.state().plan, JSON.parse(before).plan);
+});
+
+test("a stale walker can reload a newer trail or keep playing without overwriting it", () => {
+  const store = {};
+  const first = open(store);
+  first.press("AA");
+  const original = store.raw;
+  const stale = open(store);
+  const reset = open(store);
+  first.press("BR");
+  const latest = store.raw;
+  assert.match(stale.press("AR"), /SAVE CHANGED/);
+  assert.equal(store.raw, latest);
+  assert.match(stale.press("A"), /FOLLOW PET/);
+  stale.press("R");
+  assert.equal(stale.state().pos, 44);
+  assert.equal(stale.state().moves, 4);
+
+  const after = store.raw;
+  assert.match(reset.press("BA"), /SAVE CHANGED/);
+  assert.match(reset.press("BAR"), /UNSAVED/);
+  assert.equal(store.raw, after);
+  store.raw = original;
+  assert.match(reset.press("L"), /UNSAVED/);
+  assert.equal(store.raw, original);
 });
 
 test("save failure can be retried or dismissed without claiming progress was saved", () => {

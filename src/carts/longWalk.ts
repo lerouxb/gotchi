@@ -9,6 +9,8 @@ const col = (p: number) => p % width;
 const row = (p: number) => Math.floor(p / width);
 const region = (day: number) => Math.floor(day / 5);
 const steps = [1, -width, width, -1];
+const adjacent = (a: number, b: number) =>
+  Math.abs(col(a) - col(b)) + Math.abs(row(a) - row(b)) === 1;
 
 function distances(open: Set<number>, goal: number, stop = -1) {
   const queue = [goal];
@@ -20,7 +22,7 @@ function distances(open: Set<number>, goal: number, stop = -1) {
       if (
         next === stop ||
         !open.has(next) ||
-        Math.abs(col(next) - col(p)) > 1 ||
+        !adjacent(p, next) ||
         dist[next] !== Infinity
       )
         continue;
@@ -113,6 +115,7 @@ function fresh(api: CartAPI, trip: number): Walk {
 }
 const has = (bits: number, d: number) => !!(bits & (1 << d));
 const total = (bits: number) => bits.toString(2).replaceAll("0", "").length;
+const finalScore = (s: Walk) => days + total(s.pages) + total(s.sunsets);
 function restore(raw?: string | null): Walk | undefined {
   if (!raw) return;
   try {
@@ -135,8 +138,7 @@ function restore(raw?: string | null): Walk | undefined {
     if (
       !t.open.has(s.pos) ||
       !t.open.has(s.pet) ||
-      Math.abs(col(s.pos) - col(s.pet)) + Math.abs(row(s.pos) - row(s.pet)) !==
-        1 ||
+      !adjacent(s.pos, s.pet) ||
       (!Number.isFinite(t.scent[s.pos]) && s.pos !== t.camp) ||
       (s.pos === t.page && !has(s.pages, s.day)) ||
       has(s.sunsets, s.day) !== (s.pos === t.camp && s.moves <= t.light)
@@ -188,7 +190,9 @@ function create() {
   let s: Walk,
     t: Trail,
     mode: Mode = "title";
+  let lastSave: string | null | undefined;
   let saved = false,
+    conflict = false,
     failed = false,
     warned = false,
     frame = 0,
@@ -196,9 +200,17 @@ function create() {
     selected = 0;
   let back: Mode = "walk";
   function persist(api: CartAPI) {
-    failed = !api.save?.(JSON.stringify(s));
+    if (conflict) return;
+    const current = api.load?.();
+    if (api.load && current !== lastSave) {
+      failed = true;
+      conflict = !!restore(current);
+      return;
+    }
+    const raw = JSON.stringify(s);
+    failed = !api.save?.(raw);
     if (!failed) {
-      saved = true;
+      lastSave = raw;
       warned = false;
     }
   }
@@ -215,7 +227,7 @@ function create() {
   }
   function move(api: CartAPI, d: number) {
     const next = s.pos + d;
-    if (!t.open.has(next) || Math.abs(col(next) - col(s.pos)) > 1) return;
+    if (!t.open.has(next) || !adjacent(s.pos, next)) return;
     s.pet = s.pos;
     s.pos = next;
     s.moves++;
@@ -233,7 +245,8 @@ function create() {
   }
   return {
     init(api: CartAPI) {
-      const data = restore(api.load?.());
+      lastSave = api.load?.();
+      const data = restore(lastSave);
       if (data) {
         s = data;
         saved = true;
@@ -285,7 +298,16 @@ function create() {
       frame++;
       const { left, right, up, down, a, b } = api.input;
       if (failed && !warned) {
-        if (a.pressed) persist(api);
+        if (a.pressed && conflict) {
+          const raw = api.load?.();
+          const data = restore(raw);
+          if (data) {
+            s = data;
+            lastSave = raw;
+            failed = conflict = false;
+            startDay();
+          } else conflict = false;
+        } else if (a.pressed) persist(api);
         else if (b.pressed) warned = true;
         return;
       }
@@ -315,7 +337,7 @@ function create() {
       }
       if (mode === "summit") {
         if (a.pressed) {
-          const score = days + total(s.pages) + total(s.sunsets);
+          const score = finalScore(s);
           api.setScore(score);
           api.gameOver(score);
         }
@@ -344,7 +366,8 @@ function create() {
           return;
         }
         const keys = [right, up, down, left];
-        const dir = keys.findIndex((k) => k.held || k.pressed);
+        let dir = keys.findIndex((k) => k.pressed);
+        if (dir === -1) dir = keys.findIndex((k) => k.held);
         if (dir === -1) repeat = 0;
         else if (!repeat || keys[dir]!.pressed) {
           repeat = 6;
@@ -366,15 +389,25 @@ function create() {
       for (let i = 0; i < 4; i++)
         g.rect(57 + i * 2, 77 - i * 4, 15 - i * 3, 3, 1, true);
       center(g, total(s.pages) + " PAGES  " + total(s.sunsets) + " SUNS", 84);
-      center(
-        g,
-        "SCORE " + (days + total(s.pages) + total(s.sunsets)) + "/90",
-        99,
-      );
+      center(g, "SCORE " + finalScore(s) + "/90", 99);
       band(g, "Z TITLE    X LIBRARY");
     },
     draw(g: GfxAPI) {
-      if (failed && !warned) {
+      if (conflict && !warned) {
+        lines(
+          g,
+          [
+            "SAVE CHANGED",
+            "RELOAD THE SAVED",
+            "WALK OR KEEP THIS",
+            "ONE UNSAVED.",
+            "Z RELOAD",
+            "X PLAY UNSAVED",
+          ],
+          20,
+          15,
+        );
+      } else if (failed && !warned) {
         lines(
           g,
           [
@@ -690,9 +723,7 @@ function walk(g: GfxAPI, s: Walk, t: Trail, frame: number, failed: boolean) {
     let p = s.pos;
     while (t.scent[p]! > 0) {
       const d = steps.find(
-        (d) =>
-          Math.abs(col(p + d) - col(p)) <= 1 &&
-          t.scent[p + d] === t.scent[p]! - 1,
+        (d) => adjacent(p, p + d) && t.scent[p + d] === t.scent[p]! - 1,
       );
       if (!d) break;
       if (p === s.pos && p + d !== t.page) buddy = p + d;
@@ -727,7 +758,9 @@ function walk(g: GfxAPI, s: Walk, t: Trail, frame: number, failed: boolean) {
   band(
     g,
     looking
-      ? "FOLLOW PET    Z MAP"
+      ? t.scent[s.pos] === 1
+        ? "STEP ON PAGE  Z MAP"
+        : "FOLLOW PET    Z MAP"
       : has(s.pages, s.day)
         ? "TO THE FLAG   Z MAP"
         : "X SNIFF -2   Z MAP",
