@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { gfx, bits } from "../src/display.ts";
 
-export function play(cart, rand = () => 0.5, bestScore = 0) {
+export function play(cart, rand = () => 0.5, bestScore = 0, host = {}) {
   const instance = cart.create();
   const noop = () => {};
   let score = 0,
@@ -22,6 +22,10 @@ export function play(cart, rand = () => 0.5, bestScore = 0) {
       assert.equal(final, undefined);
       final = n;
       assert.equal(score, n);
+    },
+    ...host,
+    get utcDay() {
+      return host.utcDay;
     },
   };
   instance.init(api);

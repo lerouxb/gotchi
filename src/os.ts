@@ -129,6 +129,21 @@ const api: CartAPI = {
       return false;
     }
   },
+  recall(fact) {
+    try {
+      return localStorage.getItem("pip.memory.v1." + fact);
+    } catch {
+      return null;
+    }
+  },
+  remember(fact, value) {
+    try {
+      localStorage.setItem("pip.memory.v1." + fact, value);
+      return true;
+    } catch {
+      return false;
+    }
+  },
   get bestScore() {
     return best(cart.meta.id);
   },
